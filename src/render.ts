@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { assemble, fires, rand } from './mason';
+import { glazing } from './gothic';
 import { litanies } from './litanies';
 import vert from './lit.vert?raw';
 import frag from './lit.frag?raw';
@@ -20,6 +21,23 @@ import seal from '../art/seal.webp';
 import paint from '../art/paint.webp';
 import altarpiece from '../art/altarpiece.webp';
 import thorns from '../art/thorns.webp';
+import gaia from '../art/gaia.webp';
+import slate from '../art/slate.webp';
+
+// Keep the fragment shader below the WebGL 2 minimum of sixteen texture units.
+function folios(tiles: T.Texture[]) {
+  const atlas = document.createElement('canvas');
+  atlas.width = 3072;
+  atlas.height = 2048;
+  const ctx = atlas.getContext('2d')!;
+  tiles.forEach((tex, i) => {
+    ctx.drawImage(tex.image as HTMLImageElement, (i % 2) * 1536, i < 2 ? 1024 : 0, 1536, 1024);
+    tex.dispose();
+  });
+  const value = new T.CanvasTexture(atlas);
+  value.anisotropy = 4;
+  return { value };
+}
 const full = `varying vec2 uv0; void main(){uv0=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 const blur = `
 uniform sampler2D source;
@@ -59,8 +77,14 @@ function lamps() {
 export async function makeView(canvas: HTMLCanvasElement, camera: T.PerspectiveCamera) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   const scene = new T.Scene();
-  scene.background = new T.Color(0.038, 0.049, 0.091);
+  scene.background = new T.Color(0.05, 0.069, 0.141);
   const loader = new T.TextureLoader();
+  async function load(url: string, anisotropy = 4, repeat = false) {
+    const value = await loader.loadAsync(url);
+    value.anisotropy = anisotropy;
+    value.wrapT = value.wrapS = repeat ? T.RepeatWrapping : T.MirroredRepeatWrapping;
+    return { value };
+  }
   const [
     saintTex,
     roseTex,
@@ -76,16 +100,26 @@ export async function makeView(canvas: HTMLCanvasElement, camera: T.PerspectiveC
     paintTex,
     altarpieceTex,
     thornsTex,
-  ] = await Promise.all(
-    [saint, rose, wall, floor, book, banner, moon, music, vault, memorial, seal, paint, altarpiece, thorns].map(
-      async (url) => {
-        const value = await loader.loadAsync(url);
-        value.anisotropy = 4;
-        value.wrapT = value.wrapS = T.MirroredRepeatWrapping;
-        return { value };
-      },
-    ),
-  );
+    gaiaTex,
+    slateTex,
+  ] = await Promise.all([
+    load(saint),
+    load(rose),
+    load(wall),
+    load(floor),
+    load(book),
+    load(banner),
+    load(moon),
+    load(music),
+    load(vault, 8),
+    load(memorial),
+    load(seal),
+    load(paint),
+    load(altarpiece),
+    load(thorns),
+    load(gaia),
+    load(slate, 4, true),
+  ]);
   const time = { value: 0 },
     swing = { value: 0 },
     ink = {
@@ -95,15 +129,14 @@ export async function makeView(canvas: HTMLCanvasElement, camera: T.PerspectiveC
       roseTex,
       wallTex,
       floorTex,
-      bookTex,
+      folioTex: folios([bookTex.value, musicTex.value, memorialTex.value, altarpieceTex.value]),
       bannerTex,
       moonTex,
-      musicTex,
       vaultTex,
-      memorialTex,
+      gaiaTex,
       sealTex,
       paintTex,
-      altarpieceTex,
+      slateTex,
       thornsTex,
       lampMap: { value: lamps() },
       litanyTex: litanies(),
@@ -138,8 +171,9 @@ export async function makeView(canvas: HTMLCanvasElement, camera: T.PerspectiveC
   const unproject = new T.Matrix4(),
     pixel = new T.Vector2();
   const depthTex = { value: target.depthTexture };
-  const fog = post(library + mist, {
+  const fog = post(library + mist.replace('PANE_COUNT', String(glazing.length / 8)), {
     ...ink,
+    emitters: { value: new Float32Array(glazing) },
     depthTex,
     unproject: { value: unproject },
     eye: { value: camera.position },
@@ -205,6 +239,7 @@ export async function makeView(canvas: HTMLCanvasElement, camera: T.PerspectiveC
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     pixel.set(1 / w, 1 / h);
+    target.samples = low ? 0 : Math.min(4, renderer.capabilities.maxSamples);
     target.setSize(w, h);
     shafts.setSize(Math.ceil(w / 2), Math.ceil(h / 2));
     halo.setSize(Math.ceil(w / 4), Math.ceil(h / 4));

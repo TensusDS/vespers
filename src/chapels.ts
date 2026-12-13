@@ -262,7 +262,7 @@ function exterior(moon: boolean) {
   for (const s of sides) {
     box(s * 4.68, 5.78, 0, 2.64, 11.56, 0.64);
     pier(s * 3.34, 0.31, 0.255, 5.26);
-    lancet(s * 2.7, 0.74, 0.1, 1.19, 5.11, 0xbfdfff, true, moon);
+    lancet(s * 2.7, 0.74, 0.1, 1.19, 5.11, 0xbfdfff, true, moon, undefined, s > 0 ? [0.86, 7.7, 0.61] : undefined);
   }
   box(0, 0.34, 0, 7, 0.68, 0.67, trim);
   box(0, 0.68, 0, 7.44, 0.115, 1.04, trim);

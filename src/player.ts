@@ -28,8 +28,12 @@ export function player(canvas: HTMLCanvasElement, camera: PerspectiveCamera) {
     pos.set(0, 1.66, 6.6);
     yaw = 0;
     pitch = 0.257;
-    if (location.hash === '#north') {
-      pos.set(-2.31, 11.66, -78.38);
+    if (location.hash === '#earth') {
+      pos.set(-4.1, 11.66, -78.38);
+      yaw = -0.045;
+      pitch = 1.077;
+    } else if (location.hash === '#north') {
+      pos.set(-3.98, 11.66, -78.38);
       yaw = -0.042;
       pitch = 0.305;
     } else if (location.hash === '#scriptorium') {

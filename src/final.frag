@@ -2,7 +2,7 @@ uniform sampler2D colorTex,depthTex,shafts,halo;
 uniform vec2 pixel;
 uniform float time;
 varying vec2 uv0;
-float zAt(vec2 uv){return .055/(1.-texture(depthTex,uv).r*(1.-.055/1550.));}
+float zAt(vec2 uv){return .095/(1.-texture(depthTex,uv).r*(1.-.095/2250.));}
 void main(){
   vec2 p=uv0-.5;
   float depth=zAt(uv0);
@@ -15,7 +15,7 @@ void main(){
     vec2 occ=smoothstep(.008,.22,dz)*(1.-smoothstep(.26,1.35,dz));
     ao+=max(.0,occ.x+occ.y-.8*smoothstep(.01,.12,-min(dz.x,dz.y)));
   }
-  vec3 col=texture(colorTex,uv0).rgb*(1.-.65*clamp(ao/6.,0.,1.));
+  vec3 col=texture(colorTex,uv0).rgb*(1.-.65*clamp(ao/6.,0.,1.)*(1.-smoothstep(13.,31.,depth)));
   vec3 fog=vec3(0.);
   for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)fog+=texture(shafts,uv0+vec2(float(i),float(j))*pixel*2.).rgb;
   col+=fog/9.+texture(halo,uv0).rgb*.31;

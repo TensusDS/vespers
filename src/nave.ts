@@ -51,7 +51,18 @@ function aisleWall(open: boolean) {
   // A pierced triforium under the clerestory.
   const y = open ? 9 : 1.04;
   for (let i = -1; i <= 1; i++)
-    lancet(2.5 * i, y, 0.48, 2.34, open ? 9 : 15, i === 0 ? 0xffe6c1 : 0x9bdfff, true, i !== 0);
+    lancet(
+      2.5 * i,
+      y,
+      0.48,
+      2.34,
+      open ? 9 : 15,
+      i === 0 ? 0xffe6c1 : 0x9bdfff,
+      true,
+      i !== 0,
+      undefined,
+      i === 0 ? [open ? 0.55 : 0.83, 22, open ? 0.42 : 0.74] : i === 1 && !open ? [0.69, 18, 0.27] : undefined,
+    );
   for (const s of sides) pier(s * 4.74, 0.4, 0.42, 21, false);
   arch(0, 14.4, 0.51, 4.52, 7.23, 0.23, trim);
   rose(0, open ? 19 : 17.45, 0.53, open ? 1.27 : 1.85, false);

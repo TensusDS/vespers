@@ -108,6 +108,7 @@ function gallery(s: number) {
           true,
           false,
           i === 0 ? M.Thorns : s === 1 ? M.Moon : M.Saint,
+          i === 0 ? [0.68, 16.9, 0.75] : undefined,
         );
         box(3.21 * i, 1.86, 0.53, 3.09, 0.28, 1.45, trim);
       }

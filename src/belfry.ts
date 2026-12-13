@@ -100,7 +100,18 @@ function gallery(door: boolean) {
         arch(x + 3.5, y + 3.07, 0.19, 3.5, 5.76, 0.36, trim);
         if (k === 2) {
           for (let j = -1; j <= 1; j++)
-            lancet(x + 3.5 + 1.84 * j, y + 0.7, 0.11, 1.63, j === 0 ? 7.1 : 5.27, 0xffbb62, false);
+            lancet(
+              x + 3.5 + 1.84 * j,
+              y + 0.7,
+              0.11,
+              1.63,
+              j === 0 ? 7.1 : 5.27,
+              0xffbb62,
+              false,
+              false,
+              undefined,
+              j === 0 ? [0.67, 32, 0.43] : undefined,
+            );
         } else if (!door || k === 1) {
           banner(x + 3.5, y + 3.94, 0.13, 2.62, 6.2, 0xa9d2ee);
         }

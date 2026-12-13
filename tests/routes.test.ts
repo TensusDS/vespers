@@ -4,6 +4,7 @@ import { nave } from '../src/nave';
 import { chapels } from '../src/chapels';
 import { belfry } from '../src/belfry';
 import { bells } from '../src/mason';
+import { glazing } from '../src/gothic';
 import { advance, fits, height } from '../src/walk';
 
 function follow(points: [number, number][]) {
@@ -45,6 +46,7 @@ describe('Connected paths through the cathedral', () => {
       });
     }
   it('crosses the upper bridges and returns by the opposite flight', () => {
+    expect(fits(-4.1, -78.38)).toBe(true);
     follow([
       [40, -20],
       [40, -55],
@@ -61,6 +63,24 @@ describe('Connected paths through the cathedral', () => {
           [s * x, -77],
         ]);
     expect(height(0, -77)).toBe(10);
+  });
+  it('lights the nave from inside the east lancets and confines opposing light to the west rooms', () => {
+    const east: number[] = [];
+    for (let i = 0; i < glazing.length; i += 8) {
+      const [x, y, z, halfWidth, normal, range, power, shaft] = glazing.slice(i, i + 8);
+      expect(power).toBeGreaterThan(0);
+      expect(Math.abs(normal)).toBeCloseTo(1);
+      if (normal > 0) expect(x + range / Math.hypot(1, 0.804, 0.285)).toBeLessThan(-34);
+      if (Math.abs(z) > 25 || Math.abs(x) > 14) continue;
+      expect(x).toBeCloseTo(12.97);
+      expect(halfWidth).toBeCloseTo(1.17);
+      const bay = Math.round(z / 10);
+      const foot = Math.abs(bay) === 1 ? 1.04 : 9;
+      expect(y).toBeGreaterThan(foot);
+      expect(y).toBeLessThan(foot + shaft);
+      east.push(bay);
+    }
+    expect(new Set(east)).toEqual(new Set([-2, -1, 0, 1, 2]));
   });
   it('links both stairs around the great bell', () => {
     follow([

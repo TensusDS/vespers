@@ -36,6 +36,8 @@ export enum M {
   OuterVault,
   Litany, // Six successive panels share a single folio atlas.
   LastLitany = Litany + 5,
+  Earth,
+  Tesserae,
 }
 export const stone = 0x9d9690,
   trim = 0xcabda6,
@@ -63,11 +65,12 @@ export function section() {
   groups.push(group);
 }
 let base = new T.Matrix4();
-export function local(x: number, y: number, z: number, ry: number, fn: () => void, rx = 0, rz = 0) {
+export function local(x: number, y: number, z: number, ry: number, fn: () => void, rx = 0, rz = 0, scale = 1) {
   const before = base;
   base = base
     .clone()
     .multiply(new T.Matrix4().makeRotationFromEuler(new T.Euler(rx, ry, rz, 'YXZ')).setPosition(x, y, z));
+  if (scale !== 1) base.scale(vec(scale, scale, scale));
   fn();
   base = before;
 }
@@ -254,13 +257,22 @@ export function arch(
 }
 export function shell(w: number, h: number, d: number, axis: boolean) {
   // Four curved webs meet at the diagonal ribs of a pointed groin vault.
-  const g = cache('vault', () => {
-    const geo = new T.PlaneGeometry(2, 2, 28, 28);
+  const steps = w > 40 ? 20 : 48;
+  const g = cache('vault' + steps, () => {
+    const geo = new T.PlaneGeometry(2, 2, steps, steps);
     const p = geo.attributes.position;
     for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i),
-        z = p.getY(i);
+      const x = sin((p.getX(i) * PI) / 2),
+        z = sin((p.getY(i) * PI) / 2);
       p.setXYZ(i, x, archY(min(abs(x), abs(z))), z);
+      geo.attributes.uv.setXY(i, x * 0.5 + 0.5, z * 0.5 + 0.5);
+    }
+    // Both groins must follow an edge of the tessellation, never a triangle's interior.
+    const indices = geo.getIndex()!;
+    for (let i = 0; i < steps; i++) {
+      const a = i * (steps + 1) + i,
+        b = a + steps + 1;
+      indices.array.set([a, b, b + 1, a, b + 1, a + 1], 6 * (i * steps + i));
     }
     geo.computeVertexNormals();
     return geo;

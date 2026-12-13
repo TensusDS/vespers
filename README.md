@@ -1,12 +1,12 @@
-# Vespers II · The Silent Archive
+# Vespers III · The City Beneath the Vault
 
 A solitary first-person walk through a Gothic cathedral large enough to hold a city. Built with TypeScript, three.js and WebGL 2.
 
-![An abandoned library with books, scrolls and a reading desk.](screenshots/II.jpg)
+![Four hands cradle the Earth in a mosaic above the city.](screenshots/III.jpg)
 
-**[Download Vespers II](https://github.com/TensusDS/vespers/releases/download/v2.0.0/Vespers-II.html)** · [Release notes](https://github.com/TensusDS/vespers/releases/tag/v2.0.0)
+**[Download Vespers III](https://github.com/TensusDS/vespers/releases/download/v3.0.0/Vespers-III.html)** · [Release notes](https://github.com/TensusDS/vespers/releases/tag/v3.0.0)
 
-Follow the stairs to the upper galleries. The library, reliquaries and handwritten prayers preserve the last traces of the people who lived here.
+Find the northern bridge after nightfall. Look up between the suspended spires to see a four-armed figure holding the Earth.
 
 ## Play
 
@@ -24,6 +24,7 @@ Save the HTML file and open it in a browser with hardware acceleration. It works
 
 | Edition | Standalone build | Source |
 | --- | --- | --- |
+| [III · The City Beneath the Vault](https://github.com/TensusDS/vespers/releases/tag/v3.0.0) | [Download HTML](https://github.com/TensusDS/vespers/releases/download/v3.0.0/Vespers-III.html) | [v3.0.0](https://github.com/TensusDS/vespers/tree/v3.0.0) |
 | [II · The Silent Archive](https://github.com/TensusDS/vespers/releases/tag/v2.0.0) | [Download HTML](https://github.com/TensusDS/vespers/releases/download/v2.0.0/Vespers-II.html) | [v2.0.0](https://github.com/TensusDS/vespers/tree/v2.0.0) |
 | [I · The High Nave](https://github.com/TensusDS/vespers/releases/tag/v1.0.0) | [Download HTML](https://github.com/TensusDS/vespers/releases/download/v1.0.0/Vespers-I.html) | [v1.0.0](https://github.com/TensusDS/vespers/tree/v1.0.0) |
 

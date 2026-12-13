@@ -1,5 +1,5 @@
-uniform sampler2D vaultTex,memorialTex,sealTex,paintTex,altarpieceTex,thornsTex,litanyTex;
-uniform sampler2D wallTex,floorTex,bookTex,bannerTex,lampMap,musicTex;
+uniform sampler2D vaultTex,gaiaTex,sealTex,paintTex,slateTex,thornsTex,litanyTex;
+uniform sampler2D wallTex,floorTex,folioTex,bannerTex,lampMap;
 varying vec3 wp,N,base;
 varying vec2 st;
 flat varying int kind;
@@ -11,7 +11,10 @@ vec3 window(vec2 uv,int k) {
   return glass(texture(roseTex,uv*vec2(.5,.4)+.25).rgb)*base;
 }
 vec3 airlight(vec3 v){
-  return mix(vec3(.014,.017,.036),vec3(.091,.104,.217),smoothstep(-.36,.71,v.y));
+  return mix(vec3(.008,.010,.023),vec3(.025,.037,.089),smoothstep(-.39,.57,v.y));
+}
+vec3 folio(vec2 tile){
+  return glass(texture(folioTex,(tile+.006+.988*st)*.5).rgb);
 }
 vec3 surface(vec3 v,vec3 n,float dist){
   vec3 p=wp;
@@ -24,18 +27,42 @@ vec3 surface(vec3 v,vec3 n,float dist){
   bool ground=kind==1;
   bool metal=kind==2||kind==16;
   bool flatFloor=ground&&n.y>.8;
+  if(kind==31){
+    vec3 tiles=texture(gaiaTex,st,.22).rgb;
+    float r=length(st-.5);
+    vec3 patina=texture(wallTex,st*4.).rgb;
+    float halo=.75+.31*smoothstep(.04,.3,tiles.r-tiles.b);
+    return glass(tiles)*mix(vec3(.97,.91,1.52),vec3(.48,.43,.69),smoothstep(.26,.51,r))*
+      (.79+patina.r*.34)*halo;
+  }
+  if(kind==32){
+    vec3 tiles=texture(vaultTex,st,.65).rgb;
+    return glass(tiles)*vec3(.53,.44,.61);
+  }
   if(kind==18||kind==24){
     bool outer=kind==24;
-    vec3 fresco=texture(vaultTex,st).rgb;
+    // Prefilter subpixel gold tesserae before applying the metal response.
+    vec3 fresco=textureGrad(vaultTex,st,1.82*dFdx(st),1.82*dFdy(st)).rgb;
     float gold=smoothstep(.04,.31,fresco.r-fresco.b);
     vec3 midnight=vec3(.008,.01,.024)+glass(fresco)*vec3(.38,.47,.77);
     vec3 ochre=glass(fresco)*vec3(.56,.51,.53);
     vec3 paint=mix(midnight,ochre,gold);
     float relief=.61+.37*abs(n.y)+.21*n.x-.17*n.z;
-    return paint*relief*(outer?.61:.50);
+    return paint*relief*(outer?.23:.53);
   }
   if(kind==8)return mix(vec3(11.,5.6,1.67),vec3(3.54,.78,.054),smoothstep(.31,.91,st.y));
-  if(kind==9)return base*(1.5+sin(wp.x+time)*.21);
+  if(kind==9){
+    float grille=1.-.7*smoothstep(.78,.97,cos(st.y*31.416));
+    return base*(.86+sin(wp.x+time)*.077)*(.58+.65*texture(wallTex,st).r)*grille;
+  }
+  if(kind==11){
+    vec3 slate=texture(slateTex,st,.16).rgb;
+    vec3 silver=normalize(vec3(.72,.79,-.48));
+    float rim=pow(1.-abs(dot(n,v)),3.);
+    float sheen=pow(max(0.,dot(reflect(v,n),silver)),12.);
+    vec3 moonlight=vec3(.089,.146,.299)*(.32+.72*max(0.,dot(n,silver))+.42*rim+sheen);
+    return (glass(slate)*1.48+base*.16)*moonlight;
+  }
   if(kind==5||kind==6||kind==13||kind==15||kind==23){
     vec3 pane=window(st,kind);
     if(wp.y<.1)return pane*.39+vec3(.013,.012,.01);
@@ -58,17 +85,17 @@ vec3 surface(vec3 v,vec3 n,float dist){
     albedo=glass(sheet)*(.64+.27*ash.r+.24*paving.g);
     bump=.03;
   }else if(kind==19){
-    albedo=glass(texture(memorialTex,st).rgb)*1.13;
+    albedo=folio(vec2(0,1))*1.13;
   }else if(kind==20){
     albedo=glass(texture(sealTex,st).rgb)*2.56;
   }else if(kind==21){
     albedo=glass(texture(paintTex,st).rgb)*2.26;
   }else if(kind==22){
-    albedo=glass(texture(altarpieceTex,st).rgb)*1.55;
+    albedo=folio(vec2(1,1))*1.55;
   }else if(kind==17){
-    albedo=glass(texture(musicTex,st).rgb)*1.31;
+    albedo=folio(vec2(1,0))*1.31;
   }else if(kind==7){
-    albedo=glass(texture(bookTex,st).rgb)*1.44;
+    albedo=folio(vec2(0,0))*1.44;
   }else if(kind==10){
     vec2 uvb=st;
     uvb.x+=sin(uvb.x*31.)*.005;
@@ -77,17 +104,17 @@ vec3 surface(vec3 v,vec3 n,float dist){
     vec2 uvb=vec2(p.x*.34+.5,p.z*.28);
     if(room)uvb=vec2(p.z*.31+.5,p.x*.34);
     albedo=glass(texture(bannerTex,uvb).rgb)*.92;
-  }else if(kind==12)albedo*=1.24;
-  else if(metal)albedo*=.84+.51*ash.r;
+  }else if(kind==12)albedo*=.89+.83*ash.g;
+  else if(metal)albedo*=.51+1.09*ash.r;
   else {
-    if(p.y>28.)ash=texture(wallTex,uv*.044).rgb;
+    if(p.y>28.)ash=mix(ash,texture(wallTex,uv*.044).rgb,smoothstep(28.,45.,p.y));
     float soot=texture(wallTex,p.xy*.058+p.zy*.103).r;
     albedo*=pow(ash*1.38,vec3(2.04))*(.47+.37*paving.r+.48*soot);
     albedo*=1.-.52*exp(-abs(p.y)*.88);
   }
   // Height variation in the slabs breaks up the reflected glass and gilding.
   vec2 db=vec2(dFdx(ground?paving.g:ash.g),dFdy(ground?paving.g:ash.g));
-  n=normalize(n-(vec3(db,0.)*mat3(viewMatrix))*bump);
+  n=normalize(n-(vec3(db,0.)*mat3(viewMatrix))*bump*(1.-smoothstep(8.,23.,dist)));
   float up=max(0.,n.y);
   vec3 l=normalize(vec3(1.,.804,-.285));
   vec3 ref=reflect(v,n);
@@ -97,8 +124,7 @@ vec3 surface(vec3 v,vec3 n,float dist){
   vec3 glare=vec3(0.);
   if(nave){
     vec3 beam=castSide(p,3.54);
-    vec3 ro=castRose(p,3.95);
-    illum+=beam*(.051+3.46*facing)+ro*(.041+3.63*max(dot(n,normalize(vec3(-.35,.69,-1.))),0.));
+    illum+=beam*(.051+3.73*facing);
     illum+=key*(.152*facing*sat((p.y+2.)*.068)+.022*up);
     if(flatFloor){
       vec3 r=ref+vec3(db.x,.02,db.y)*.65;
@@ -113,15 +139,15 @@ vec3 surface(vec3 v,vec3 n,float dist){
         glare+=glass(textureLod(saintTex,vec2(fract(side.x/2.5+.5),fract(side.y*.081)),4.36).rgb)*.29;
     }
   }else if(north){
-    float x=abs(p.x),d=48.-x;
+    float x=abs(p.x),d=47.57-x;
     vec2 win=vec2(p.z+66.-.315*d,p.y-12.+d*.816);
     win.x-=12.*round(win.x/12.);
     float j=round(win.x/3.21);
     win.x-=3.21*j;
-    float h=j==0.?11.2:8.1;
+    float h=j==0.?11.2054:8.1054;
     vec2 uv=vec2(.5+win.x/(3.02*sign(p.x)),win.y/h);
     float a=smoothstep(0.,.06,min(min(uv.y,uv.x),min(1.-uv.y,1.-uv.x)));
-    vec3 pane=j==0.?textureLod(thornsTex,uv,3.83).rgb:textureLod(moonTex,uv,3.84).rgb;
+    vec3 pane=j==0.?textureLod(thornsTex,uv,3.83).rgb:p.x>0.?textureLod(moonTex,uv,3.84).rgb:textureLod(saintTex,uv,3.84).rgb;
     vec3 incident=normalize(vec3(sign(p.x),.816,-.315));
     if(x>33.97){
       illum+=key*(.066+.21*sat(dot(n,incident)));
@@ -144,7 +170,7 @@ vec3 surface(vec3 v,vec3 n,float dist){
     float a=1.-smoothstep(1.45,3.8,abs(abs(p.z)-20.+.2*(46.-abs(p.x))));
     illum+=vec3(.49,.68,1.)*(.128+.59*a)*sat(dot(n,ld));
   }else{
-    illum+=key*(.045+.26*facing+.109*up)*(.3+.7*smoothstep(-30.,7.,p.y));
+    illum+=key*(.031+.171*facing+.066*up)*(.3+.7*smoothstep(-30.,7.,p.y));
     illum*=.49+.51*smoothstep(-60.,12.,p.y);
   }
   float lit=0.;
@@ -165,6 +191,7 @@ vec3 surface(vec3 v,vec3 n,float dist){
   illum+=amber*lit*.87;
   illum+=vec3(.34,.31,.29)/(1.46+.76*dist*dist);
   if(metal){
+    if(kind==2&&p.y>82.)glare+=albedo*(.054+.11*ash.g);
     glare+=albedo*(.012+pow(sat(dot(ref,l)),24.)*1.14+.15*pow(sat(1.-abs(dot(v,n))),4.)+sat(ref.y)*.123);
     albedo*=.29+.12*ash.g;
     if(bell){
@@ -182,7 +209,7 @@ vec3 surface(vec3 v,vec3 n,float dist){
   return max(vec3(0.),albedo*illum+glare+amber*spec*(ground?.61:.147));
 }
 void main(){
-  if(kind==6&&length(st-.5)>.5)discard;
+  if((kind==6||kind==31||kind==32)&&length(st-.5)>.5)discard;
   if(kind==20&&length(st-.5)>.489)discard;
   if(kind==1 && length(wp.xz-vec2(0.,57.))<9.96)discard;
   vec3 ray=wp-cameraPosition;
@@ -191,17 +218,25 @@ void main(){
   vec3 n=normalize(N);
   if(dot(n,v)>0.)n=-n;
   vec3 c=surface(v,n,d);
-  float high=smoothstep(48.,154.,wp.y);
-  float k=1.-exp(-d*mix(.0039+.0029*smoothstep(29.,92.,d),.0035,high));
+  float high=smoothstep(58.,242.,wp.y);
+  float k=1.-exp(-d*mix(.0031,.00171,high));
   if(kind==5||kind==6||kind==13||kind==9||kind==15||kind==23)k*=.7+.3*smoothstep(120.,480.,d);
   vec3 fog=airlight(v);
-  fog*=1.-.44*high;
+  fog*=1.-.48*high;
+  if(kind==31)k*=.42;
+  if(kind==32)k*=.66;
   // A cool pool of haze hangs over the city below the springing of the vaults.
-  fog+=vec3(.026,.041,.092)*smoothstep(42.,176.,d)*exp(-abs(wp.y-34.)*.029);
+  fog+=vec3(.015,.033,.081)*smoothstep(28.,193.,d)*exp(-abs(wp.y-49.)*.016);
+  fog+=vec3(.014,.019,.041)*smoothstep(190.,720.,d)*(1.-high);
+  float depthHaze=smoothstep(227.,890.,d)*exp(-abs(wp.y-76.)*.011);
+  fog+=vec3(.037,.048,.095)*depthHaze;
   if(kind==6&&abs(wp.z)>490.){
-    c*=vec3(3.12,1.44,.78);
-    k*=.84;
+    c*=vec3(1.37,.78,.62);
   }
-  if(wp.y<-3.)fog*=.26+.74*exp(.058*(wp.y+3.));
+  if(wp.y<-3.){
+    float abyss=1.-exp(.033*(wp.y+3.));
+    fog=mix(fog,vec3(.015,.021,.046),abyss);
+    k=mix(k,1.,abyss*abyss);
+  }
   gl_FragColor=vec4(mix(c,fog,k),1.);
 }

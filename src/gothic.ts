@@ -4,6 +4,7 @@ import {
   abs,
   arch,
   archTop,
+  at,
   atan2,
   box,
   brass,
@@ -63,7 +64,7 @@ export function cross(x: number, y: number, z: number, h: number, c = brass, m =
 export function pinnacle(x: number, y: number, z: number, r: number, h: number) {
   col(x, y, z, r, h * 0.36, stone, M.Rock, 0.86, 8);
   col(x, y + 0.32 * h, z, r * 1.22, h * 0.044, trim);
-  col(x, y + 0.365 * h, z, r, h * 0.64, stone, M.Rock, 0.025, 8);
+  col(x, y + 0.365 * h, z, r, h * 0.64, stone, M.Slate, 0.025, 8);
   for (let k = 1; k <= 4; k++)
     col(x, y + h * (0.37 + k * 0.115), z, r * (1.28 - k * 0.205), h * 0.03, trim, M.Rock, 0.73, 8);
   orb(x, y + h, z, r * 0.23, brass, M.Gold);
@@ -134,6 +135,8 @@ export function rose(x: number, y: number, z: number, r: number, rich = true) {
     }
   });
 }
+// Origin, half-width, inward normal along X, length, power and height of each light.
+export const glazing: number[] = [];
 export function lancet(
   x: number,
   y: number,
@@ -144,11 +147,21 @@ export function lancet(
   rich = true,
   moon = false,
   glass?: M,
+  light?: [heightFraction: number, length: number, power: number],
 ) {
   const r = w * 0.5,
     rise = r * 1.54,
     shaft = h - rise;
   panel(x, y + shaft / 2, z, w, shaft, tint, glass ?? (moon ? M.Moon : M.Saint));
+  if (light) {
+    const [fraction, length, power] = light;
+    const p = at(x, y + shaft * fraction, z);
+    const inward = at(x, y + shaft * fraction, z + 1).sub(p);
+    // West rooms have their own inward light, confined to their side of the partition.
+    if (abs(inward.x) > 0.99 && (inward.x < 0 || p.x < -34)) {
+      glazing.push(p.x, p.y, p.z, r, inward.x, length, power, shaft);
+    }
+  }
   archTop(x, y + shaft, z, r, rise, tint, M.Gem);
   for (const s of sides) col(x + s * r, y, z + 0.03, 0.072 * w, shaft, trim);
   arch(x, y + shaft, z + 0.04, r, rise, 0.064 * w, trim);

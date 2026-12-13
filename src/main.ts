@@ -7,7 +7,7 @@ import { makeView } from './render';
 import { player } from './player';
 import { north } from './north';
 import { height } from './walk';
-const camera = new T.PerspectiveCamera(73, 1, 0.055, 1550);
+const camera = new T.PerspectiveCamera(73, 1, 0.095, 2250);
 const canvas = document.querySelector('canvas')!;
 async function start() {
   nave();

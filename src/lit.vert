@@ -9,6 +9,10 @@ void main(){
   base.r-=float(kind)*2.;
   N=normalize(t*(normal/vec3(dot(t[0],t[0]),dot(t[1],t[1]),dot(t[2],t[2]))));
   st=uv;
+  if(kind==11){
+    // Preserve the angle around each cone, including the inverted pinnacles.
+    st*=vec2(max(1.,round(length(t[0])*1.15)),max(1.,length(t[1])*.26));
+  }
   vec3 p=position;
   if(kind==8){
     float f=sin(time*7.+instanceMatrix[3].x*31.)+sin(time*11.+instanceMatrix[3].z*31.);
