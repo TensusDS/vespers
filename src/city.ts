@@ -19,9 +19,8 @@ import {
   trim,
   rod,
   vec,
-  iron,
 } from './mason';
-import { shell, hoop } from './mason';
+import { enclosure } from './enclosure';
 import { sides, pinnacle, torch, banner, rose, lancet, pier, cross } from './gothic';
 
 function railing(length: number) {
@@ -65,7 +64,7 @@ function span(length: number) {
     }
   }
 }
-function bridge(length: number) {
+export function bridge(length: number) {
   span(length);
   railing(length);
   for (const s of sides)
@@ -170,7 +169,7 @@ function exteriorWall() {
     }
     local(88 * s, -8, 17, (-s * PI) / 2, facade);
     local(90 * s, -2, -18, (-s * PI) / 2, facade);
-    local(41 * s, -3, -63, 0, facade);
+    local(57 * s, -4, -111, 0, facade);
     local(37 * s, 5, 85, PI, facade);
     for (const z of [-10, 10]) {
       local(13.98 * s, 0, z, (PI / 2) * s, () => {
@@ -215,7 +214,8 @@ export function city() {
     for (const z of [-10, 10]) local(s * 27, 0, z, 0, () => spire(2.42, -16 + rand() * 6, 14 + rand() * 9, true));
     for (const k of sides)
       for (const z of [33, 52]) {
-        local(s * (25 + rand() * 9), 0, k * z, 0, () => spire(3.33, rand() * 17 - 21, 23 + rand() * 15, true));
+        if (k === 1 || z === 33)
+          local(s * (22 + rand() * 8), 0, k * z, 0, () => spire(3.33, rand() * 17 - 21, 23 + rand() * 15, true));
       }
     section();
   }
@@ -224,7 +224,10 @@ export function city() {
     for (let i = 0; i < n; i++) {
       const a = (i * tau) / n + 0.12 * j,
         r = 66 + j * 25 + rand() * 12;
-      if (abs(r * cos(a)) > 26 || r * sin(a) < 28 || r * sin(a) > 83)
+      const u = abs(r * cos(a)),
+        z = r * sin(a);
+      if (z < -35 && ((u < 55 && z > -96) || u < 18)) continue;
+      if (u > 26 || z < 28 || z > 83)
         local(r * cos(a), 0, r * sin(a), a, () =>
           spire(2.6 + rand() * 3.92, rand() * 45 - 28, 12 + rand() * 42, j === 0),
         );
@@ -232,68 +235,8 @@ export function city() {
     section();
   }
   for (const s of sides) {
-    for (const z of [-64, -32, 0, 32, 64, 96])
-      local(0, 0, z, 0, () => {
-        const x = s * 67;
-        col(x, -88, 0, 4.7, 148, coal);
-        for (const h of [26, 54, 59]) col(x, h, 0, 6.4, 1.68, trim);
-        for (let i = 0; i < 8; i++)
-          col(x + 4.6 * sin((i * PI) / 4), -75, 4.6 * cos((i * PI) / 4), 0.84, 134, stone);
-        if (s > 0) arch(0, 59, 0, 67, 54, 2.63, trim);
-        if (z !== 96)
-          local(x, 58, 16, PI / 2, () => {
-            arch(0, 0, 0, 16, 23, 1.66, stone);
-            infill(0, 0, 0, 16, 23, 3.1, coal);
-            box(0, 29, 0, 32, 12.1, 4, coal);
-            for (const i of [-2, -1, 0, 1, 2])
-              lancet(5.43 * i, 23.41, -s * 2.08, 4.7, 11.46, 0x899bc9, false, true);
-          });
-      });
     local(0, -9.5, 53 * s, 0, () => span(94));
-    for (const k of sides) {
-      local(76 * s, -17, k * 23, PI / 2, () => span(47));
-    }
+    for (const k of sides) local(76 * s, -17, k * 23, PI / 2, () => span(47));
   }
-  for (const x of [-134, 0, 134])
-    for (let i = -4; i <= 4; i++)
-      local(x, 59, i * 32 + 16, 0, () => {
-        shell(67, 16, 54, false);
-        for (const k of sides) local(0, -0.2, 0, k * 0.234, () => arch(0, 0, 0, 68.89, 54, 2.3, stone));
-        col(0, 47, 0, 4, 8, brass, M.Gold, 1.6);
-        if (x === 0)
-          for (const k of sides) {
-            col(k * 47, -14, 0, 0.19, 91, iron, M.Metal);
-            col(k * 47, 28, 0, 1.55, 2.44, brass, M.Gold, 0.38);
-            col(k * 47, 26.8, 0, 1.12, 1.19, 0xffb360, M.Light);
-          }
-      });
-  // The vault above the whole city. The suspended lights repeat the floor medallion.
-  for (const s of sides)
-    for (const z of [-39, 4, 47]) {
-      local(33 * s, 51, z, 0, () => {
-        for (let j = 0; j < 12; j++) {
-          const a = (tau * j) / 12;
-          const x = 8 * cos(a),
-            v = 8 * sin(a);
-          if (j % 3 === 0) rod(vec(x, 0, v), vec(0, 19, 0), 0.142, iron, M.Metal);
-          col(x, -2.16, v, 0.129, 2.29, brass, M.Gold);
-          col(x, -2.54, v, 0.29, 0.88, 0xffbb60, M.Light, 0.76);
-        }
-        col(0, 18, 0, 0.193, 47, iron, M.Metal);
-        local(
-          0,
-          0,
-          0,
-          0,
-          () => {
-            hoop(0, 0, 0, 8, 0.35, brass, M.Gold);
-            hoop(0, 0, -0.92, 8, 0.22, brass, M.Gold);
-            rose(0, 0, 0, 6.99, false);
-          },
-          PI / 2,
-        );
-      });
-    }
-  box(0, 117, 0, 600, 5, 600, coal);
-  section();
+  enclosure();
 }

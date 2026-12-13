@@ -12,8 +12,9 @@ void main(){
   vec3 p=position;
   if(kind==8){
     float f=sin(time*7.+instanceMatrix[3].x*31.)+sin(time*11.+instanceMatrix[3].z*31.);
-    p.x+=.12*f*(p.y+1.);
-    p.y*=1.+.139*f;
+    p.xz*=.77-.54*p.y;
+    p.x+=.10*f*(p.y+1.);
+    p.y+=.083*f*(p.y+1.);
   }
   if(kind==10)p.z+=.031*cos(uv.x*31.);
   wp=(instanceMatrix*vec4(p,1.)).xyz;

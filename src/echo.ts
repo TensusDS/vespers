@@ -145,8 +145,6 @@ export function soundscape() {
   document.addEventListener('visibilitychange', volume);
   volume();
   let nextFall = 3.6,
-    nextSong = 13,
-    nextKnell = 31,
     stepId = 0,
     zone = '';
   function bell(index: number, pan = 0, volume = 1) {
@@ -184,14 +182,27 @@ export function soundscape() {
   function update(x: number, z: number) {
     const u = abs(x),
       v = abs(z);
-    const type = z > 39 ? 'bell' : u > 34 && v > 14 ? 'room' : u < 13.2 && v < 25.5 ? 'hall' : 'arch';
+    const type =
+      z > 39
+        ? 'bell'
+        : z < -48
+          ? u < 16
+            ? 'arch'
+            : u > 34
+              ? 'hall'
+              : 'room'
+          : u > 34 && v > 14 && v < 26
+            ? 'room'
+            : u < 13.2 && v < 25.5
+              ? 'hall'
+              : 'arch';
     const t = c.currentTime;
     if (zone !== type) {
       zone = type;
       rev.gain.setTargetAtTime(type === 'room' ? 0.39 : type === 'arch' ? 0.94 : 1.75, t, 0.41);
       air.gain.setTargetAtTime(type === 'room' ? 0.042 : type === 'arch' ? 0.24 : 0.124, t, 0.36);
       dry.gain.setTargetAtTime(type === 'room' ? 1 : 0.86, t, 0.25);
-      choir.gain.setTargetAtTime(type === 'bell' ? 0.91 : type === 'room' ? 0.39 : 0.67, t, 0.93);
+      choir.gain.setTargetAtTime(type === 'bell' ? 0.62 : type === 'room' ? 0.09 : 0.31, t, 1.8);
     }
     wind.g.setTargetAtTime(
       (type === 'arch' ? 0.48 : type === 'room' ? 0.084 : 0.17) *
@@ -201,7 +212,7 @@ export function soundscape() {
     );
     wind.f.setTargetAtTime(224 + 71 * sin(0.78 * t), t, 0.45);
     if (t > nextFall) {
-      nextFall = t + 6 + rand() * 14;
+      nextFall = t + 13 + rand() * 26;
       const pos = source(rand() * 1.7 - 0.85);
       let at = t + 0.05;
       noiseBand(810, 0.71, pos, 0.139, 0.76, at);
@@ -212,16 +223,6 @@ export function soundscape() {
         partial(pos, f * 0.61, 0.13 * v, at, 0.002, 0.091);
         at += 0.026 + rand() * 0.142;
       }
-    }
-    if (t > nextSong) {
-      nextSong = t + 14 + rand() * 13;
-      const out = source(rand() - 0.5);
-      const note = [110, 130.81, 164.81, 196, 220][Math.floor(rand() * 5)];
-      for (const ratio of [1, 2, 2.994, 4.03]) partial(out, note * ratio, 0.028 / ratio, t, 2.46, 12.8);
-    }
-    if (t > nextKnell) {
-      nextKnell = t + 50 + rand() * 51;
-      bell(4, rand() - 0.5, 0.24);
     }
   }
   function organ() {

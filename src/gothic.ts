@@ -143,11 +143,12 @@ export function lancet(
   tint = 0xffffff,
   rich = true,
   moon = false,
+  glass?: M,
 ) {
   const r = w * 0.5,
     rise = r * 1.54,
     shaft = h - rise;
-  panel(x, y + shaft / 2, z, w, shaft, tint, moon ? M.Moon : M.Saint);
+  panel(x, y + shaft / 2, z, w, shaft, tint, glass ?? (moon ? M.Moon : M.Saint));
   archTop(x, y + shaft, z, r, rise, tint, M.Gem);
   for (const s of sides) col(x + s * r, y, z + 0.03, 0.072 * w, shaft, trim);
   arch(x, y + shaft, z + 0.04, r, rise, 0.064 * w, trim);
@@ -158,7 +159,13 @@ export function lancet(
 }
 export function candle(x: number, y: number, z: number, h = 0.32, r = 0.045) {
   col(x, y, z, r, h, 0xffdd97, M.Wax, 0.93, 7);
-  orb(x, y + h + 0.073, z, r * 0.8, 0xffcd74, M.Flame, 0.092);
+  col(x, y + h, z, 0.005, 0.034, iron, M.Metal, 0.56, 5);
+  if (r >= 0.043) {
+    const a = 31 * x + z * 13;
+    col(x + 0.88 * r * cos(a), y + h * 0.66, z + 0.88 * r * sin(a), r * 0.132, h * 0.34, 0xfad495, M.Wax, 1.32, 5);
+    col(x, y + h - 0.014, z, r, 0.014, 0xffcf84, M.Wax, 1.08, 9);
+  }
+  orb(x, y + h + 0.079, z, r * 0.76, 0xffcd74, M.Flame, 0.073);
 }
 export function prayer(x: number, y: number, z: number, n: number) {
   for (let i = 0; i < n; i++) {

@@ -4,12 +4,16 @@ const solid: Bounds[] = [];
 export function block(x: number, z: number, halfX: number, halfZ: number) {
   solid.push([x, z, halfX, halfZ]);
 }
-// Union of the crossing, six bridges, four cloisters and the galleries between them.
+// Union of the crossing, bridges, stairs, cloisters and the upper galleries.
 // The radius is applied to the walking surface as well as to its furniture.
 export function onFloor(x: number, z: number) {
   const u = abs(x),
     v = abs(z);
   return (
+    (z < -24 && z > -50 && abs(u - 40) < 1.86) ||
+    (z < -48.42 && z > -83.58 && u > 34.42 && u < 47.57) ||
+    (z < -48.42 && z > -83.58 && u > 16.42 && u < 33.58) ||
+    (u < 35 && (abs(z + 55) < 1.97 || abs(z + 77) < 1.97)) ||
     (u < 12.97 && v < 24.42) ||
     (abs(u - 5) < 1.76 && z > 23 && z < 41) ||
     (u < 17.15 && z > 39.52 && z < 74.47 && hypot(x, z - 57) > 10.55) ||
@@ -42,6 +46,7 @@ export function advance(p: { x: number; z: number }, dx: number, dz: number) {
   return hypot(x - p.x, z - p.z);
 }
 export function height(x: number, z: number) {
+  if (z < -26) return max(0.014, min(10, (-z - 26.75) * 0.5));
   if (z > 26) return max(0, min(6, (z - 26.55) * 0.5));
   const bridge = min(1, max(0, (abs(x) - 12.9) * 0.95));
   return 0.008 + 0.006 * bridge;

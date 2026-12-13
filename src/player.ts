@@ -28,7 +28,11 @@ export function player(canvas: HTMLCanvasElement, camera: PerspectiveCamera) {
     pos.set(0, 1.66, 6.6);
     yaw = 0;
     pitch = 0.257;
-    if (location.hash === '#scriptorium') {
+    if (location.hash === '#north') {
+      pos.set(-2.31, 11.66, -78.38);
+      yaw = -0.042;
+      pitch = 0.305;
+    } else if (location.hash === '#scriptorium') {
       pos.set(39.3, 1.66, 18.55);
       yaw = -1.89;
       pitch = 0.033;
@@ -70,8 +74,8 @@ export function player(canvas: HTMLCanvasElement, camera: PerspectiveCamera) {
     }
     if (near === 4) strike = t;
     audio?.bell(near);
-    if (near < 4) window.setTimeout(() => audio?.bell(4, -0.4, 0.15), 3200);
-    show(near === 4 ? 'The great bell' : 'Listen for the answer', 1.45);
+    element('hint').classList.add('gone');
+    until = t + 3;
   }
   element('enter').textContent = coarse ? 'Touch to enter' : 'Click to enter';
   element('plan').onclick = toggleMap;

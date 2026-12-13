@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Vespers · Forgotten Worlds Almanac</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Vespers II · Forgotten Worlds Almanac</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
@@ -17,8 +17,8 @@ body{user-select:none;--gold:#e4c087}
 #enter:before,#enter:after{content:'◇';color:var(--gold);padding:0 16px}
 .gone{opacity:0}
 #atlas{align-content:center;gap:12px;background:#060813e6;transition:opacity .2s}
-#map{height:min(60vh,86vw);width:min(60vh,86vw);overflow:visible}
-#map text{font:3.1px Georgia;fill:#ffe9bf;text-anchor:middle;letter-spacing:.12px}
+#map{height:min(66vh,120vw);width:min(66vh,96vw);overflow:visible}
+#map text{font:4.15px Georgia;fill:#ffe9bf;text-anchor:middle;letter-spacing:.12px}
 #map .walls{fill:#151925;stroke:#e1c393;stroke-width:.35}
 #map .fine{fill:none;stroke:#ae976e;stroke-width:.25}
 #keys{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;max-width:min(620px,96vw);font:14px/1.6 Georgia,serif}
@@ -32,20 +32,27 @@ body:not(.active) canvas{cursor:pointer}
 </style></head>
 <body>
 <canvas aria-label="Vespers"></canvas>
-<div id="start"><div class="line caps">The city beneath the vault</div><h1>VESPERS</h1><div id="enter">Lighting the candles…</div></div>
+<div id="start"><div class="line caps">II &nbsp;·&nbsp; The city beneath the vault</div><h1>VESPERS</h1><div id="enter">Lighting the candles…</div></div>
 <div id="hint" class="gone"></div>
 <div id="atlas" class="gone">
 <div class="line caps">Vespers</div>
-<svg viewBox="-61 -34 122 115" id="map" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="-68 -96 136 175" id="map" xmlns="http://www.w3.org/2000/svg">
 <g class="walls">
+<path d="M-40 -26V-48 M40 -26V-48 M-16 -55H16 M-16 -77H16" stroke-width="3" stroke="#847056"/>
+<rect x="-48" y="-84" width="32" height="36"/><rect x="16" y="-84" width="32" height="36"/>
 <path d="M-40 -20H40 M-40 0H40 M-40 20H40 M-40 -20V20 M40 -20V20 M-5 24V40 M5 24V40" stroke-width="2.4" fill="none" stroke="#847056"/>
 <rect x="-13" y="-25" width="26" height="50"/><rect x="-18" y="39" width="36" height="36"/>
 <rect x="-46" y="-26" width="12" height="12"/><rect x="34" y="-26" width="12" height="12"/>
 <rect x="-46" y="14" width="12" height="12"/><rect x="34" y="14" width="12" height="12"/>
 <circle cx="0" cy="57" r="10" fill="#060813"/><circle cx="0" cy="0" r="3"/>
 </g>
-<g class="fine"><circle cx="0" cy="57" r="8.6"/><path d="M-8 -25V25 M8 -25V25 M-6 -21H6V-17H-6Z M-5 -14V-4 M5 -14V-4 M-5 14V4 M5 14V4"/></g>
-<text x="-40" y="-29">Observatory</text><text x="40" y="-29">Archive</text>
+<g class="fine">
+<path id="wing" d="M34 -48V-53 M34 -57V-75 M34 -79V-84 M16 -61H18 M22 -61H28 M32 -61H34 M16 -71H18 M22 -71H28 M32 -71H34 M38 -39L40 -42L42 -39 M38 -35L40 -38L42 -35"/>
+<use href="#wing" transform="scale(-1 1)"/>
+<circle cx="0" cy="57" r="8.6"/><path d="M-8 -25V25 M8 -25V25 M-6 -21H6V-17H-6Z M-5 -14V-4 M5 -14V-4 M-5 14V4 M5 14V4"/></g>
+<text x="-32" y="-88">Old Library</text><text x="32" y="-88">Reliquary</text>
+<text y="-66">Upper</text><text y="-61">bridges</text>
+<text x="-26" y="-39">Observatory</text><text x="29" y="-39">Archive</text>
 <text x="-40" y="31">Choir</text><text x="40" y="31">Scriptorium</text>
 <text y="-29">High Nave</text><text y="58">Belfry</text>
 <g id="marker"><circle r="3.3" fill="#ffb752" opacity=".22"/><path d="M0 -3L1.7 2L0 1L-1.7 2Z" fill="#fff0b0" stroke="#c47731" stroke-width=".34"/></g>

@@ -27,6 +27,15 @@ export enum M {
   Moon,
   Metal,
   Music,
+  Vault,
+  Memorial,
+  Seal,
+  Painting,
+  Triptych,
+  Thorns,
+  OuterVault,
+  Litany, // Six successive panels share a single folio atlas.
+  LastLitany = Litany + 5,
 }
 export const stone = 0x9d9690,
   trim = 0xcabda6,
@@ -256,5 +265,5 @@ export function shell(w: number, h: number, d: number, axis: boolean) {
     geo.computeVertexNormals();
     return geo;
   });
-  draw(g, 0, 0, 0, w, h, d, axis ? 0x756d68 : 0x928571, M.Rock);
+  draw(g, 0, 0, 0, w, h, d, axis ? 0x756d68 : 0x928571, w > 40 ? M.OuterVault : M.Vault);
 }

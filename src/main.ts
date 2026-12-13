@@ -5,17 +5,20 @@ import { city } from './city';
 import { belfry } from './belfry';
 import { makeView } from './render';
 import { player } from './player';
-const camera = new T.PerspectiveCamera(73, 1, 0.055, 400);
+import { north } from './north';
+import { height } from './walk';
+const camera = new T.PerspectiveCamera(73, 1, 0.055, 1550);
 const canvas = document.querySelector('canvas')!;
 async function start() {
   nave();
   chapels();
   city();
   belfry();
+  north();
   const draw = await makeView(canvas, camera);
   const params = new URLSearchParams(location.search);
   function set(x = 0, z = 17, yaw = 0, pitch = 0.215) {
-    camera.position.set(x, 1.66 + (z > 39 ? 6 : 0), z);
+    camera.position.set(x, 1.66 + height(x, z), z);
     camera.rotation.set(pitch, yaw, 0, 'YXZ');
     draw(1);
   }

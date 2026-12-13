@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { assemble, fires, rand } from './mason';
+import { litanies } from './litanies';
 import vert from './lit.vert?raw';
 import frag from './lit.frag?raw';
 import library from './light.glsl?raw';
@@ -13,6 +14,12 @@ import book from '../art/book.webp';
 import banner from '../art/banner.webp';
 import moon from '../art/night.webp';
 import music from '../art/music.webp';
+import vault from '../art/vault.webp';
+import memorial from '../art/memorial.webp';
+import seal from '../art/seal.webp';
+import paint from '../art/paint.webp';
+import altarpiece from '../art/altarpiece.webp';
+import thorns from '../art/thorns.webp';
 const full = `varying vec2 uv0; void main(){uv0=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 const blur = `
 uniform sampler2D source;
@@ -35,10 +42,10 @@ function lamps() {
     for (let i = -36; i <= 36; i++)
       for (let j = -36; j <= 36; j++) {
         const x = Math.floor(256 + 4 * p.x) + i,
-          z = Math.floor(256 + 4 * p.z) + j;
+          z = Math.floor(256 + 3 * p.z) + j;
         if (x < 0 || x >= 512 || z < 0 || z >= 512) continue;
         const k = z * 512 + x,
-          score = w / (10 + i * i + j * j + p.y * p.y * 2);
+          score = w / (10 + i * i + 1.78 * j * j + (p.y - (p.z < -47 ? 10 : 0)) ** 2 * 2);
         if (score > best[k]) {
           best[k] = score;
           data.set([p.x, p.y, p.z, w], k * 4);
@@ -52,15 +59,32 @@ function lamps() {
 export async function makeView(canvas: HTMLCanvasElement, camera: T.PerspectiveCamera) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   const scene = new T.Scene();
-  scene.background = new T.Color(0.055, 0.078, 0.115);
+  scene.background = new T.Color(0.038, 0.049, 0.091);
   const loader = new T.TextureLoader();
-  const [saintTex, roseTex, wallTex, floorTex, bookTex, bannerTex, moonTex, musicTex] = await Promise.all(
-    [saint, rose, wall, floor, book, banner, moon, music].map(async (url) => {
-      const value = await loader.loadAsync(url);
-      value.anisotropy = 4;
-      value.wrapT = value.wrapS = T.MirroredRepeatWrapping;
-      return { value };
-    }),
+  const [
+    saintTex,
+    roseTex,
+    wallTex,
+    floorTex,
+    bookTex,
+    bannerTex,
+    moonTex,
+    musicTex,
+    vaultTex,
+    memorialTex,
+    sealTex,
+    paintTex,
+    altarpieceTex,
+    thornsTex,
+  ] = await Promise.all(
+    [saint, rose, wall, floor, book, banner, moon, music, vault, memorial, seal, paint, altarpiece, thorns].map(
+      async (url) => {
+        const value = await loader.loadAsync(url);
+        value.anisotropy = 4;
+        value.wrapT = value.wrapS = T.MirroredRepeatWrapping;
+        return { value };
+      },
+    ),
   );
   const time = { value: 0 },
     swing = { value: 0 },
@@ -75,7 +99,14 @@ export async function makeView(canvas: HTMLCanvasElement, camera: T.PerspectiveC
       bannerTex,
       moonTex,
       musicTex,
+      vaultTex,
+      memorialTex,
+      sealTex,
+      paintTex,
+      altarpieceTex,
+      thornsTex,
       lampMap: { value: lamps() },
+      litanyTex: litanies(),
     };
   const stone = new T.ShaderMaterial({
     uniforms: ink,

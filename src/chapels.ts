@@ -46,7 +46,7 @@ import {
 import { block } from './walk';
 
 const leather = [0x772a21, 0x93492b, 0x35222c, 0x304455, 0x503428, 0x374134];
-function shelf(w: number, h: number) {
+export function shelf(w: number, h: number) {
   box(0, h / 2, -0.18, w, h, 0.28, oak, M.Wood);
   const rows = Math.floor(h / 0.54);
   for (let i = 0; i < rows; i++) {
@@ -72,7 +72,7 @@ function shelf(w: number, h: number) {
   box(0, h, 0, w + 0.12, 0.14, 0.67, oak, M.Wood);
   for (let j = 0; j < 3; j++) arch(((j - 1) * w) / 3, h + 0.07, 0, w / 6, 0.93, 0.062, brass, M.Gold);
 }
-function desk() {
+export function desk() {
   box(0, 0.935, 0, 3.54, 0.15, 1.56, oak, M.Wood);
   box(0, 0.81, 0, 3.32, 0.16, 1.36, 0x4c2517, M.Wood);
   for (const s of sides) {
@@ -124,7 +124,7 @@ function keyboard() {
     glow(s * 1.47, 1.5, 0.57, 0.71);
   }
 }
-function scroll() {
+export function scroll() {
   rod(vec(-0.38, 0, 0), vec(0.38, 0, 0), 0.075, 0xb99365, M.Wax, 13);
   for (const s of sides) {
     rod(vec(0.38 * s, 0, 0), vec(0.42 * s, 0, 0), 0.045, oak, M.Wood);
@@ -138,7 +138,7 @@ function archives() {
       local(-1.19, i * 0.146 + 0.078, -0.44 + j * 0.167 + i * 0.079, rand() * 0.094, scroll);
   for (let i = 0; i < 7; i++) local(0.76 + rand() * 0.27, 0.078, rand() * 0.95 - 0.58, rand() * 2.2, scroll);
 }
-function manuscript() {
+export function manuscript(page = M.Page) {
   for (const s of sides) {
     local(
       0.321 * s,
@@ -154,10 +154,10 @@ function manuscript() {
       s * 0.081,
     );
   }
-  local(0, 0.21, 0, 0, () => panel(0, 0, 0, 1.305, 0.835, 0xffffff, M.Page), -PI / 2);
+  local(0, 0.21, 0, 0, () => panel(0, 0, 0, 1.305, 0.835, 0xffffff, page), -PI / 2);
   box(0.236, 0.213, 0.316, 0.036, 0.006, 0.48, wine, M.Cloth);
 }
-function bottle(x: number, y: number, z: number, r: number) {
+export function bottle(x: number, y: number, z: number, r: number) {
   const c = pick([0x4d8177, 0x8c4a26, 0x294453, 0x755239]);
   col(x, y, z, r, 2.1 * r, c, M.Metal);
   col(x, y + 2.1 * r, z, r, 0.61 * r, c, M.Metal, 0.36);
@@ -288,13 +288,18 @@ function chamber(x: number, z: number, id: number) {
     local(0, 0, 5.95, PI, doorway);
     local(-b * 5.95, 0, 0, (b * PI) / 2, doorway);
     local(b * 5.95, 0, 0, (-b * PI) / 2, () => {
-      box(0, 5.73, 0, 12, 11.46, 0.63);
-      if (id === 2) organ(0, 0.69);
+      if (k < 0) doorway();
+      else box(0, 5.73, 0, 12, 11.46, 0.63);
+      if (k < 0) {
+        local(-3.65, 0, 0.62, 0, () => shelf(2.34, 4.23));
+        local(3.43, 0, 1.15, 0, bellStand);
+        rose(0, 8.35, 0.35, 1.54, false);
+      } else if (id === 2) organ(0, 0.69);
       else {
         for (const a of sides) local(3.14 * a, 0, 0.64, 0, () => shelf(3.06, id === 0 ? 4.71 : 3.34));
         banner(0, 4.1, 0.39, 2.48, 7.74);
       }
-      local(0, 0, 1.86, 0, bellStand);
+      if (k > 0) local(0, 0, 1.86, 0, bellStand);
     });
     local(0, 7, 0, 0, () => vault(5.96, 5.96, 5.55));
     for (const i of sides)
@@ -326,8 +331,13 @@ function chamber(x: number, z: number, id: number) {
     col(0, 11.3, 0, 8.7, 16 + id * 3, coal, M.Slate, 0, 8);
   });
   block(x + s * 2.93, z, 0.8, 1.78);
-  block(x, z + 4.05 * k, 0.96, 0.73);
-  block(x, z + 5.25 * k, 5.5, 0.57);
+  if (k < 0) {
+    block(x + 3.94, z - 4.8, 1.51, 0.61);
+    block(x - 3.65, z - 5.3, 1.35, 0.52);
+  } else {
+    block(x, z + 4.05 * k, 0.96, 0.73);
+    block(x, z + 5.25 * k, 5.5, 0.57);
+  }
   block(x + 3.94 * s, z - 4.64 * k, 1.46, 1);
   block(x - 4.78 * s, z - 4.78 * k, 0.71, 0.71);
   block(x - 4.97 * s, z - 3.64 * k, 0.31, 0.29);

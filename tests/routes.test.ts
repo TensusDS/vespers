@@ -1,4 +1,5 @@
 import { describe, expect, it, beforeAll } from 'vitest';
+import { north } from '../src/north';
 import { nave } from '../src/nave';
 import { chapels } from '../src/chapels';
 import { belfry } from '../src/belfry';
@@ -26,6 +27,7 @@ describe('Connected paths through the cathedral', () => {
     nave();
     chapels();
     belfry();
+    north();
   });
   for (const s of [-1, 1])
     for (const k of [-1, 1]) {
@@ -42,6 +44,24 @@ describe('Connected paths through the cathedral', () => {
         follow([[0, 0], [40 * s, 0], [40 * s, k * 20], ...via, [0, 0]]);
       });
     }
+  it('crosses the upper bridges and returns by the opposite flight', () => {
+    follow([
+      [40, -20],
+      [40, -55],
+      [-40, -55],
+      [-40, -77],
+      [40, -77],
+      [40, -55],
+      [40, -20],
+    ]);
+    for (const s of [-1, 1])
+      for (const x of [20.2, 29.8])
+        follow([
+          [s * x, -55],
+          [s * x, -77],
+        ]);
+    expect(height(0, -77)).toBe(10);
+  });
   it('links both stairs around the great bell', () => {
     follow([
       [0, 18],
@@ -62,10 +82,10 @@ describe('Connected paths through the cathedral', () => {
   });
   it('leaves no isolated walkable islands at quarter-metre resolution', () => {
     const width = 400,
-      cells = new Uint8Array(width * 420);
-    const queue = [110 * width + 200];
+      cells = new Uint8Array(width * 680);
+    const queue = [350 * width + 200];
     for (let i = 0; i < cells.length; i++)
-      cells[i] = Number(fits(((i % width) - 200) / 4, (Math.floor(i / width) - 110) / 4));
+      cells[i] = Number(fits(((i % width) - 200) / 4, (Math.floor(i / width) - 350) / 4));
     cells[queue[0]] = 0;
     for (let i = 0; i < queue.length; i++)
       for (const d of [1, -1, width, -width]) {

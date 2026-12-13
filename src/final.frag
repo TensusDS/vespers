@@ -2,7 +2,7 @@ uniform sampler2D colorTex,depthTex,shafts,halo;
 uniform vec2 pixel;
 uniform float time;
 varying vec2 uv0;
-float zAt(vec2 uv){return .055/(1.-texture(depthTex,uv).r*(1.-.055/400.));}
+float zAt(vec2 uv){return .055/(1.-texture(depthTex,uv).r*(1.-.055/1550.));}
 void main(){
   vec2 p=uv0-.5;
   float depth=zAt(uv0);

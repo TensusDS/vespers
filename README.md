@@ -1,12 +1,12 @@
-# Vespers I · The High Nave
+# Vespers II · The Silent Archive
 
 A solitary first-person walk through a Gothic cathedral large enough to hold a city. Built with TypeScript, three.js and WebGL 2.
 
-![Sunlight from the rose window falls across the empty nave.](screenshots/I.jpg)
+![An abandoned library with books, scrolls and a reading desk.](screenshots/II.jpg)
 
-**[Download Vespers I](https://github.com/TensusDS/vespers/releases/download/v1.0.0/Vespers-I.html)** · [Release notes](https://github.com/TensusDS/vespers/releases/tag/v1.0.0)
+**[Download Vespers II](https://github.com/TensusDS/vespers/releases/download/v2.0.0/Vespers-II.html)** · [Release notes](https://github.com/TensusDS/vespers/releases/tag/v2.0.0)
 
-Walk the nave, cross the bridges and climb the stairs around the great bell. Listen for the echo after you ring it.
+Follow the stairs to the upper galleries. The library, reliquaries and handwritten prayers preserve the last traces of the people who lived here.
 
 ## Play
 
@@ -24,6 +24,7 @@ Save the HTML file and open it in a browser with hardware acceleration. It works
 
 | Edition | Standalone build | Source |
 | --- | --- | --- |
+| [II · The Silent Archive](https://github.com/TensusDS/vespers/releases/tag/v2.0.0) | [Download HTML](https://github.com/TensusDS/vespers/releases/download/v2.0.0/Vespers-II.html) | [v2.0.0](https://github.com/TensusDS/vespers/tree/v2.0.0) |
 | [I · The High Nave](https://github.com/TensusDS/vespers/releases/tag/v1.0.0) | [Download HTML](https://github.com/TensusDS/vespers/releases/download/v1.0.0/Vespers-I.html) | [v1.0.0](https://github.com/TensusDS/vespers/tree/v1.0.0) |
 
 ## Build from source
