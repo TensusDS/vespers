@@ -1,0 +1,30 @@
+varying vec3 wp,N,base;
+varying vec2 st;
+flat varying int kind;
+uniform float time,swing;
+void main(){
+  mat3 t=mat3(instanceMatrix);
+  base=instanceColor;
+  kind=int(floor(base.r*.5));
+  base.r-=float(kind)*2.;
+  N=normalize(t*(normal/vec3(dot(t[0],t[0]),dot(t[1],t[1]),dot(t[2],t[2]))));
+  st=uv;
+  vec3 p=position;
+  if(kind==8){
+    float f=sin(time*7.+instanceMatrix[3].x*31.)+sin(time*11.+instanceMatrix[3].z*31.);
+    p.x+=.12*f*(p.y+1.);
+    p.y*=1.+.139*f;
+  }
+  if(kind==10)p.z+=.031*cos(uv.x*31.);
+  wp=(instanceMatrix*vec4(p,1.)).xyz;
+  if(abs(wp.z-57.)<5.4&&abs(wp.x)<5.4&&wp.y>8.5&&wp.y<22.02){
+    bool clapper=instanceMatrix[3].y<12.072;
+    float angle=swing*(clapper?-1.35:1.);
+    mat2 turn=mat2(cos(angle),sin(angle),-sin(angle),cos(angle));
+    vec2 pivot=vec2(57.,clapper?12.07:22.32);
+    wp.zy=turn*(wp.zy-pivot)+pivot;
+    if(clapper)wp.z+=10.25*sin(swing);
+    N.zy=turn*N.zy;
+  }
+  gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);
+}

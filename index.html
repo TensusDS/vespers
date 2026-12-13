@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Vespers · Forgotten Worlds Almanac</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#06080c;color:#f1ddba;font-family:Georgia,serif;overflow:hidden}
+canvas{display:block;width:100vw;height:100dvh;touch-action:none}
+body{user-select:none;--gold:#e4c087}
+#start,#atlas{position:fixed;inset:0;display:grid;justify-items:center;transition:opacity .7s;pointer-events:none}
+#start{align-content:end;padding:0 12px 6vh;background:linear-gradient(transparent 46%,#0b09072b 59%,#060609c9 86%,#07070af5)}
+#start h1{font-size:clamp(34px,6.1vw,88px);font-weight:400;letter-spacing:.31em;margin:0 -.31em 0 0;text-shadow:0 4px 17px #000;color:#fff4d8}
+.caps{font:normal 11px/1.6 Georgia,serif;text-transform:uppercase;letter-spacing:.26em;color:var(--gold);text-align:center}
+.line{display:flex;align-items:center;gap:14px}
+.line:before,.line:after{content:'';width:clamp(25px,6vw,101px);height:1px;background:linear-gradient(90deg,transparent,#e0bd79)}
+.line:after{transform:rotate(180deg)}
+#enter{border:0;background:none;color:white;letter-spacing:.18em;margin-top:3vh;font:small-caps 17px/1.4 Georgia,serif;letter-spacing:.16em}
+#enter:before,#enter:after{content:'◇';color:var(--gold);padding:0 16px}
+.gone{opacity:0}
+#atlas{align-content:center;gap:12px;background:#060813e6;transition:opacity .2s}
+#map{height:min(60vh,86vw);width:min(60vh,86vw);overflow:visible}
+#map text{font:3.1px Georgia;fill:#ffe9bf;text-anchor:middle;letter-spacing:.12px}
+#map .walls{fill:#151925;stroke:#e1c393;stroke-width:.35}
+#map .fine{fill:none;stroke:#ae976e;stroke-width:.25}
+#keys{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;max-width:min(620px,96vw);font:14px/1.6 Georgia,serif}
+kbd{color:#fff3dc;font:12px Georgia,serif;border:1px solid #ac8f5c80;padding:2px 6px;margin-right:6px;border-radius:3px}
+#hint{color:#fff2cb;position:fixed;bottom:7vh;left:50%;transform:translateX(-50%);padding:8px 19px;background:#0a080bd4;border:1px solid #ead8af50;border-radius:2px;white-space:nowrap;pointer-events:none;transition:opacity .32s;letter-spacing:.06em}
+#touch{display:none;position:fixed;right:5%;top:5%;gap:10px}
+#touch button{font:20px Georgia;color:#fce5b5;border:1px solid #dbb78a80;border-radius:50%;height:44px;width:44px;background:#100b0890}
+@media(pointer:coarse){body.active #touch{display:flex}}
+body:not(.active) canvas{cursor:pointer}
+@media(max-height:500px){#map{height:51vh}#atlas{gap:4px}#keys{font-size:12px}}
+</style></head>
+<body>
+<canvas aria-label="Vespers"></canvas>
+<div id="start"><div class="line caps">The city beneath the vault</div><h1>VESPERS</h1><div id="enter">Lighting the candles…</div></div>
+<div id="hint" class="gone"></div>
+<div id="atlas" class="gone">
+<div class="line caps">Vespers</div>
+<svg viewBox="-61 -34 122 115" id="map" xmlns="http://www.w3.org/2000/svg">
+<g class="walls">
+<path d="M-40 -20H40 M-40 0H40 M-40 20H40 M-40 -20V20 M40 -20V20 M-5 24V40 M5 24V40" stroke-width="2.4" fill="none" stroke="#847056"/>
+<rect x="-13" y="-25" width="26" height="50"/><rect x="-18" y="39" width="36" height="36"/>
+<rect x="-46" y="-26" width="12" height="12"/><rect x="34" y="-26" width="12" height="12"/>
+<rect x="-46" y="14" width="12" height="12"/><rect x="34" y="14" width="12" height="12"/>
+<circle cx="0" cy="57" r="10" fill="#060813"/><circle cx="0" cy="0" r="3"/>
+</g>
+<g class="fine"><circle cx="0" cy="57" r="8.6"/><path d="M-8 -25V25 M8 -25V25 M-6 -21H6V-17H-6Z M-5 -14V-4 M5 -14V-4 M-5 14V4 M5 14V4"/></g>
+<text x="-40" y="-29">Observatory</text><text x="40" y="-29">Archive</text>
+<text x="-40" y="31">Choir</text><text x="40" y="31">Scriptorium</text>
+<text y="-29">High Nave</text><text y="58">Belfry</text>
+<g id="marker"><circle r="3.3" fill="#ffb752" opacity=".22"/><path d="M0 -3L1.7 2L0 1L-1.7 2Z" fill="#fff0b0" stroke="#c47731" stroke-width=".34"/></g>
+</svg>
+<div id="keys">
+<span><kbd>WASD</kbd>Walk</span><span><kbd>Shift</kbd>Run</span><span><kbd>F</kbd>Focus</span><span><kbd>E</kbd>Interact</span><span><kbd>M</kbd>Sound</span><span><kbd>Q</kbd>Quality</span><span><kbd>R</kbd>Return</span><span><kbd>Tab</kbd>Map</span>
+</div></div>
+<div id="touch"><button id="chime" aria-label="Ring bell">♢</button><button id="plan" aria-label="Map">☷</button></div>
+<script type="module" src="/src/main.ts"></script></body></html>
