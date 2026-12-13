@@ -1,3 +1,4 @@
+import { lodging } from './pilgrimage';
 import { abs, rand, sin, cos } from './mason';
 export type Echo = ReturnType<typeof soundscape>;
 
@@ -58,14 +59,7 @@ export function soundscape() {
     node.connect(air);
     return node;
   };
-  function noiseBand(
-    freq: number,
-    q: number,
-    out: AudioNode,
-    volume: number,
-    duration = 0,
-    start = c.currentTime,
-  ) {
+  function noiseBand(freq: number, q: number, out: AudioNode, volume: number, duration = 0, start = c.currentTime) {
     const src = c.createBufferSource(),
       filter = c.createBiquadFilter(),
       gain = c.createGain();
@@ -86,15 +80,7 @@ export function soundscape() {
     if (duration) src.stop(start + duration + 0.01);
     return { f: filter.frequency, g: gain.gain };
   }
-  function partial(
-    out: AudioNode,
-    hz: number,
-    vol: number,
-    start: number,
-    attack: number,
-    tail: number,
-    drop = 0,
-  ) {
+  function partial(out: AudioNode, hz: number, vol: number, start: number, attack: number, tail: number, drop = 0) {
     const o = c.createOscillator(),
       g = c.createGain();
     o.frequency.value = hz;
@@ -145,6 +131,8 @@ export function soundscape() {
   document.addEventListener('visibilitychange', volume);
   volume();
   let nextFall = 3.6,
+    nextTimber = 5.8,
+    nextTick = 2.2,
     stepId = 0,
     zone = '';
   function bell(index: number, pan = 0, volume = 1) {
@@ -182,20 +170,25 @@ export function soundscape() {
   function update(x: number, z: number) {
     const u = abs(x),
       v = abs(z);
-    const type =
-      z > 39
-        ? 'bell'
-        : z < -48
-          ? u < 16
-            ? 'arch'
-            : u > 34
-              ? 'hall'
-              : 'room'
-          : u > 34 && v > 14 && v < 26
-            ? 'room'
-            : u < 13.2 && v < 25.5
-              ? 'hall'
-              : 'arch';
+    const house = lodging(x, z);
+    const inside = house && abs(house.north ? x - house.x : z - house.z) > 3.15;
+    const type = inside
+      ? 'room'
+      : u > 50 || v > 88
+        ? 'arch'
+        : z > 39
+          ? 'bell'
+          : z < -48
+            ? u < 16
+              ? 'arch'
+              : u > 34
+                ? 'hall'
+                : 'room'
+            : u > 34 && v > 14 && v < 26
+              ? 'room'
+              : u < 13.2 && v < 25.5
+                ? 'hall'
+                : 'arch';
     const t = c.currentTime;
     if (zone !== type) {
       zone = type;
@@ -211,6 +204,34 @@ export function soundscape() {
       0.34,
     );
     wind.f.setTargetAtTime(224 + 71 * sin(0.78 * t), t, 0.45);
+    if (t > nextTimber) {
+      nextTimber = t + (type === 'room' ? 5 : 15) + rand() * 22;
+      const out = source(rand() * 1.8 - 0.9);
+      const volume = type === 'room' ? 0.072 : 0.031;
+      const f = 104 + rand() * 173,
+        sign = rand() > 0.5 ? 1.31 : 0.68;
+      const length = 0.28 + rand() * 0.65;
+      // A beam twists, slips, then settles with a few short clicks.
+      for (const ratio of [1, 1.93, 3.17]) {
+        partial(out, f * ratio, volume / ratio, t, 0.085, length, sign);
+      }
+      noiseBand(537, 4.2, out, volume * 1.6, length, t + 0.03);
+      for (let k = 0; k < 6; k++) {
+        const start = t + 0.12 + k * k * length * 0.029;
+        noiseBand(f * 4 + rand() * 610, 2.1, out, volume * (1.71 - k * 0.22), 0.082, start);
+        partial(out, f * 0.59, volume * 0.43, start, 0.003, 0.095, 0.8);
+      }
+    }
+    if (t > nextTick) {
+      nextTick = t + 2.6 + rand() * 9.1;
+      const out = source(rand() * 1.84 - 0.92);
+      const pitch = type === 'arch' ? 1210 : 2450;
+      for (let i = 0; i < 5; i++) {
+        const at = t + 0.21 * (1 - 0.63 ** i);
+        noiseBand(pitch + rand() * 1920, 3, out, 0.083 * 0.72 ** i, 0.068, at);
+        partial(out, pitch * 0.9, 0.008 * 0.64 ** i, at, 0.001, 0.12);
+      }
+    }
     if (t > nextFall) {
       nextFall = t + 13 + rand() * 26;
       const pos = source(rand() * 1.7 - 0.85);

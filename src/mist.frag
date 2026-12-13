@@ -45,10 +45,9 @@ vec3 glassLight(vec3 ray,float d,vec4 pane,vec4 light){
 }
 void main(){
   float z=texture(depthTex,uv0).r;
-  vec4 v=unproject*vec4(uv0*2.-1.,z*2.-1.,1.);
-  vec3 ray=v.xyz/v.w-eye;
-  float d=length(ray);
-  ray/=d;
+  vec3 dir=(unproject*vec4(uv0*2.-1.,0.,1.)).xyz;
+  float d=(exp2(z*log2(50001.))-1.)*length(dir);
+  vec3 ray=normalize(dir);
   vec3 a=(vec3(-12.97,0.,-24.98)-eye)/ray;
   vec3 b=(vec3(12.97,21.,24.98)-eye)/ray;
   vec3 nearT=min(a,b),farT=max(a,b);
@@ -70,5 +69,30 @@ void main(){
     mist*=delta*.012;
   }
   for(int i=0;i<panes;i++)mist+=glassLight(ray,d,emitters[2*i],emitters[2*i+1]);
+  if(roomKinds.x>=0.){
+    vec3 q=eye-houseSite.xyz;
+    vec3 slope=ray;
+    if(houseSite.w>.5){
+      q=vec3(q.z,q.y,-q.x);
+      slope=vec3(ray.z,ray.y,-ray.x);
+    }
+    float side=sign(q.z);
+    q.x*=-side; q.z*=side;
+    slope.x*=-side; slope.z*=side;
+    float room=side>0.?roomKinds.y:roomKinds.x;
+    if(q.z>=3.25 && q.z<11.54){
+      float end=slope.z<0.?3.32:11.54;
+      vec2 span=vec2(0.,min(d,(end-q.z)/(slope.z+.00001)));
+      for(int j=-1;j<2;j++){
+        float x=float(j);
+        float h=(room>=4.?4.6:2.64)-abs(x)*.45;
+        vec3 o=eye+vec3(x*1.52,.76+h*.81,11.54)-q;
+        vec3 axis=normalize(vec3(-.285,-.804,-1.));
+        vec3 tint=mix(vec3(.39,.55,1.),vec3(1.,.46,.21),mod(room+x+1.,2.));
+        mist+=tint*(.044*shaft(slope,span,o,axis,.29,9.)+
+          .022*shaft(slope,span,o+vec3(.29,-.46,0.),axis,.105,7.));
+      }
+    }
+  }
   gl_FragColor=vec4(mist,1.);
 }

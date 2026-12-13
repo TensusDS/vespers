@@ -20,7 +20,6 @@ import {
   rod,
   vec,
 } from './mason';
-import { enclosure } from './enclosure';
 import { sides, pinnacle, torch, banner, rose, lancet, pier, cross } from './gothic';
 
 function railing(length: number) {
@@ -167,8 +166,8 @@ function exteriorWall() {
         box(0, 11.56, 0, 12.8, 0.66, 1, trim);
       });
     }
-    local(88 * s, -8, 17, (-s * PI) / 2, facade);
-    local(90 * s, -2, -18, (-s * PI) / 2, facade);
+    local(112 * s, -8, 46, (-s * PI) / 2, facade);
+    local(108 * s, -2, -52, (-s * PI) / 2, facade);
     local(57 * s, -4, -111, 0, facade);
     local(37 * s, 5, 85, PI, facade);
     for (const z of [-10, 10]) {
@@ -191,10 +190,6 @@ export function city() {
     for (const k of sides) local(s * 40, 0, k * 8.15, PI / 2, () => bridge(11.9));
     box(s * 37.2, -0.53, 0, 10.62, 1.06, 5, stone, M.Floor);
     col(40 * s, -89, 0, 3.56, 88, coal);
-    local(42.32 * s, 0, 0, PI / 2, () => {
-      box(0, 0.52, 0, 5, 1.04, 0.37, trim);
-      torch(0, 1.04, 0, 1.27);
-    });
     for (const k of sides)
       for (const x of [36, 37.5]) {
         box(s * x, 0.54, k * 2.35, 1.6, 1.08, 0.3, stone);
@@ -226,6 +221,7 @@ export function city() {
         r = 66 + j * 25 + rand() * 12;
       const u = abs(r * cos(a)),
         z = r * sin(a);
+      if (abs(z) < 20 && u > 52) continue;
       if (z < -35 && ((u < 55 && z > -96) || u < 18)) continue;
       if (u > 26 || z < 28 || z > 83)
         local(r * cos(a), 0, r * sin(a), a, () =>
@@ -238,5 +234,4 @@ export function city() {
     local(0, -9.5, 53 * s, 0, () => span(94));
     for (const k of sides) local(76 * s, -17, k * 23, PI / 2, () => span(47));
   }
-  enclosure();
 }

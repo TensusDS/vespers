@@ -6,6 +6,17 @@ export function rand() {
   seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
   return seed / 4294967296;
 }
+// Visiting a waypoint first must not change another district's props or the soundscape.
+export function patterned(key: string, build: () => void) {
+  const before = seed;
+  seed = 31687;
+  for (const ch of key) seed = (Math.imul(seed, 31) + ch.charCodeAt(0)) >>> 0;
+  try {
+    build();
+  } finally {
+    seed = before;
+  }
+}
 export const pick = <V>(a: V[]) => a[Math.floor(rand() * a.length)];
 export const vec = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 export enum M {
@@ -38,6 +49,19 @@ export enum M {
   LastLitany = Litany + 5,
   Earth,
   Tesserae,
+  Cantor,
+  Whale,
+  Seraph,
+  Vigil,
+  Eclipse,
+  Prism,
+  Tenement,
+  Fire,
+  Arcade,
+  Paving,
+  Ember,
+  EclipseTile,
+  Lamp,
 }
 export const stone = 0x9d9690,
   trim = 0xcabda6,
@@ -82,7 +106,7 @@ export function glow(x: number, y: number, z: number, w: number) {
   fires.push({ p: at(x, y, z), w });
 }
 export const bells: T.Vector3[] = [];
-export function assemble(scene: T.Scene, mat: T.Material) {
+export function assemble(scene: T.Object3D, mat: T.Material) {
   let count = 0,
     tris = 0;
   for (const rows of groups)
@@ -97,7 +121,47 @@ export function assemble(scene: T.Scene, mat: T.Material) {
       count += instances.length;
     }
   groups.length = 0;
+  section();
   return { count, tris };
+}
+// A ribbed shaft, two string courses and a roof, in one draw batch.
+export function steeple(x: number, y: number, z: number, r: number, h: number, tint: number, style = 0) {
+  const g = cache('tower' + style, () => {
+    const roof = [0.68, 0.42, 0.8][style];
+    const profile = [
+      [1.14, 0],
+      [0.96, roof - 0.086],
+      [1.025, roof - 0.084],
+      [1.025, roof - 0.074],
+      [0.88, roof - 0.071],
+      [0.88, roof],
+      [1.06, roof + 0.008],
+      [0.02, 1],
+    ];
+    const count = style === 2 ? 4 : 6;
+    const xyz: number[] = [],
+      uv: number[] = [],
+      idx: number[] = [];
+    for (let i = 0; i < count; i++) {
+      const start = xyz.length / 3;
+      profile.forEach(([w, v], j) => {
+        for (let t = 0; t <= 1; t++) {
+          const a = (tau * (i + t + 0.5)) / count;
+          xyz.push(cos(a) * w, v, sin(a) * w);
+          uv.push(t, j < 6 ? (v / roof) * 0.79 : j === 6 ? 0.8 : 1);
+        }
+        const k = start + j * 2;
+        if (j) idx.push(k - 2, k, k - 1, k, k + 1, k - 1);
+      });
+    }
+    const mesh = new T.BufferGeometry();
+    mesh.setAttribute('position', new T.Float32BufferAttribute(xyz, 3));
+    mesh.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    mesh.setIndex(idx);
+    mesh.computeVertexNormals();
+    return mesh;
+  });
+  draw(g, x, y, z, r, h, r, tint, M.Tenement);
 }
 function draw(
   g: T.BufferGeometry,
@@ -130,7 +194,7 @@ export function panel(x: number, y: number, z: number, w: number, h: number, c: 
 export function orb(x: number, y: number, z: number, r: number, c = stone, m = M.Rock, h = r, d = r) {
   draw(ballG, x, y, z, r, h, d, c, m);
 }
-export function rubble(x: number, y: number, z: number, r: number, c: number) {
+export function rubble(x: number, y: number, z: number, r: number, c: number, material = M.Rock) {
   draw(
     chunkG,
     x,
@@ -140,7 +204,7 @@ export function rubble(x: number, y: number, z: number, r: number, c: number) {
     r * (0.3 + rand() * 0.45),
     r * (0.5 + rand()),
     c,
-    M.Rock,
+    material,
     new T.Quaternion().setFromAxisAngle(up, rand() * tau),
   );
 }

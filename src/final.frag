@@ -2,7 +2,7 @@ uniform sampler2D colorTex,depthTex,shafts,halo;
 uniform vec2 pixel;
 uniform float time;
 varying vec2 uv0;
-float zAt(vec2 uv){return .095/(1.-texture(depthTex,uv).r*(1.-.095/2250.));}
+float zAt(vec2 uv){return exp2(texture(depthTex,uv).r*log2(50001.))-1.;}
 void main(){
   vec2 p=uv0-.5;
   float depth=zAt(uv0);
@@ -19,7 +19,7 @@ void main(){
   vec3 fog=vec3(0.);
   for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)fog+=texture(shafts,uv0+vec2(float(i),float(j))*pixel*2.).rgb;
   col+=fog/9.+texture(halo,uv0).rgb*.31;
-  col*=max(.41,1.088-dot(p,p)*1.23);
+  col*=.70*max(.41,1.088-dot(p,p)*1.23);
   col=max(vec3(.0),col-.005);
   // A soft shoulder preserves the lead lines in bright windows.
   col=(col*(2.51*col+.03))/(col*(2.43*col+.59)+.14);

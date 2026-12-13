@@ -1,3 +1,13 @@
+uniform vec4 houseSite;
+uniform vec2 roomKinds;
+uniform sampler2D skyline;
+vec3 infinity(vec3 ray){
+  float u=atan(ray.x,-ray.z)/6.2831853;
+  float v=.5+ray.y*4.2;
+  vec3 matte=texture(skyline,vec2(.012+fract(u)*.988,clamp(v,.01,.99))).rgb;
+  vec3 horizon=vec3(.044,.062,.133)+pow(matte,vec3(2.2))*vec3(.385,.333,.295);
+  return mix(horizon,vec3(.003,.005,.014),smoothstep(.028,.202,abs(ray.y)));
+}
 uniform sampler2D saintTex,roseTex,moonTex;
 uniform float time;
 float sat(float v){return clamp(v,0.,1.);}

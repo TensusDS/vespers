@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Vespers III · Forgotten Worlds Almanac</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Vespers IV · Forgotten Worlds Almanac</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
@@ -17,8 +17,18 @@ body{user-select:none;--gold:#e4c087}
 #enter:before,#enter:after{content:'◇';color:var(--gold);padding:0 16px}
 .gone{opacity:0}
 #atlas{align-content:center;gap:12px;background:#060813e6;transition:opacity .2s}
-#map{height:min(66vh,120vw);width:min(66vh,96vw);overflow:visible}
-#map text{font:4.15px Georgia;fill:#ffe9bf;text-anchor:middle;letter-spacing:.12px}
+#map,#world{height:min(52vh,74vw);width:min(75vh,94vw);overflow:visible}
+#atlas:not(.gone){pointer-events:auto}
+#atlas{overflow-y:auto;align-content:safe center;padding:12px}
+#atlas button{background:transparent;font:14px Georgia;color:#f0d7ae;border:1px solid #977b4c85;padding:6px 9px;cursor:pointer}
+#atlas button:hover{background:#bd935a2c;border-color:#deb578}
+#position{font-size:12px;color:#d0bfa5;letter-spacing:.13em;white-space:pre}
+#waypoints{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:760px}
+#keys{opacity:.82}
+#world{display:none}
+#world text{font:760px Georgia;fill:#e9d1a5;text-anchor:middle;letter-spacing:35px;paint-order:stroke;stroke-width:197;stroke:#0b0c19}
+@media(max-width:600px){#keys span{display:none}#waypoints button{font-size:12px;padding:4px}#atlas{gap:7px}}
+#map text{font:5.7px Georgia;fill:#ffe9bf;text-anchor:middle;letter-spacing:.12px;paint-order:stroke;stroke-width:1.75;stroke:#0a0c18}
 #map .walls{fill:#151925;stroke:#e1c393;stroke-width:.35}
 #map .fine{fill:none;stroke:#ae976e;stroke-width:.25}
 #keys{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;max-width:min(620px,96vw);font:14px/1.6 Georgia,serif}
@@ -28,16 +38,21 @@ kbd{color:#fff3dc;font:12px Georgia,serif;border:1px solid #ac8f5c80;padding:2px
 #touch button{font:20px Georgia;color:#fce5b5;border:1px solid #dbb78a80;border-radius:50%;height:44px;width:44px;background:#100b0890}
 @media(pointer:coarse){body.active #touch{display:flex}}
 body:not(.active) canvas{cursor:pointer}
-@media(max-height:500px){#map{height:51vh}#atlas{gap:4px}#keys{font-size:12px}}
+@media(max-height:650px){#map,#world{height:49vh}#atlas{gap:6px}#keys{font-size:12px}#atlas button{padding:3px 6px}}
+@media(max-height:470px){#keys{display:none}#atlas{gap:4px}}
 </style></head>
 <body>
 <canvas aria-label="Vespers"></canvas>
-<div id="start"><div class="line caps">III &nbsp;·&nbsp; The city beneath the vault</div><h1>VESPERS</h1><div id="enter">Lighting the candles…</div></div>
+<div id="start"><div class="line caps">IV &nbsp;·&nbsp; The Infinite Choir</div><h1>VESPERS</h1><div id="enter">Lighting the candles…</div></div>
 <div id="hint" class="gone"></div>
 <div id="atlas" class="gone">
-<div class="line caps">Vespers</div>
-<svg viewBox="-68 -96 136 175" id="map" xmlns="http://www.w3.org/2000/svg">
+<div class="line caps">Vespers &nbsp; · &nbsp; IV</div>
+<svg viewBox="-121 -96 242 175" id="map" xmlns="http://www.w3.org/2000/svg">
 <g class="walls">
+<path d="M-120 0H120" stroke-width="3" stroke="#847056"/>
+<rect x="90" y="-11.5" width="12" height="23"/><rect x="-102" y="-11.5" width="12" height="23"/>
+<text x="-96" y="-16">West cells</text><text x="96" y="-16">East cells</text>
+<text x="96" y="19">Vigil</text>
 <path d="M-40 -26V-48 M40 -26V-48 M-16 -55H16 M-16 -77H16" stroke-width="3" stroke="#847056"/>
 <rect x="-48" y="-84" width="32" height="36"/><rect x="16" y="-84" width="32" height="36"/>
 <path d="M-40 -20H40 M-40 0H40 M-40 20H40 M-40 -20V20 M40 -20V20 M-5 24V40 M5 24V40" stroke-width="2.4" fill="none" stroke="#847056"/>
@@ -52,11 +67,28 @@ body:not(.active) canvas{cursor:pointer}
 <circle cx="0" cy="57" r="8.6"/><path d="M-8 -25V25 M8 -25V25 M-6 -21H6V-17H-6Z M-5 -14V-4 M5 -14V-4 M-5 14V4 M5 14V4"/></g>
 <text x="-32" y="-88">Old Library</text><text x="32" y="-88">Reliquary</text>
 <text y="-66">Upper</text><text y="-61">bridges</text>
-<text x="-26" y="-39">Observatory</text><text x="29" y="-39">Archive</text>
+<text x="-28" y="-39">Observatory</text><text x="29" y="-39">Archive</text>
 <text x="-40" y="31">Choir</text><text x="40" y="31">Scriptorium</text>
 <text y="-29">High Nave</text><text y="58">Belfry</text>
 <g id="marker"><circle r="3.3" fill="#ffb752" opacity=".22"/><path d="M0 -3L1.7 2L0 1L-1.7 2Z" fill="#fff0b0" stroke="#c47731" stroke-width=".34"/></g>
 </svg>
+<svg id="world" viewBox="-11500 -11700 23000 23400" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern id="joints" patternUnits="userSpaceOnUse" width="2000" height="2000" x="-1000" y="-1000">
+<path d="M1000 816L1184 1000 1000 1184 816 1000Z" fill="#cfa56d"/>
+</pattern>
+<radialGradient id="tint"><stop stop-color="#71442f" stop-opacity=".2"/><stop offset="1" stop-color="#101732" stop-opacity=".35"/></radialGradient>
+</defs>
+<rect x="-10000" y="-10000" width="20000" height="20000" fill="url(#tint)" stroke="#d1ac69" stroke-width="84"/>
+<path id="ways" stroke-width="39" stroke="#b48b55" fill="none"/>
+<rect x="-10200" y="-10200" width="20400" height="20400" fill="url(#joints)"/>
+<path d="M-10000 10400v290h20000v-290" stroke="#e1be87" stroke-width="47" fill="none"/>
+<g fill="#e4bd7d"><circle r="176"/><circle cx="2000" cy="-615" r="151"/><circle cx="10000" cy="0" r="151"/></g>
+<text y="-10750">N</text><text x="0" y="11300">20 km</text><text x="0" y="1020">Sanctuary</text>
+<text x="4800" y="-1110">Upper city</text><text x="7850" y="1200">The Verge</text>
+</svg>
+<div id="position"></div><button id="layer">View city · 20 km</button>
+<div id="waypoints" aria-label="Travel"></div>
 <div id="keys">
 <span><kbd>WASD</kbd>Walk</span><span><kbd>Shift</kbd>Run</span><span><kbd>F</kbd>Focus</span><span><kbd>E</kbd>Interact</span><span><kbd>M</kbd>Sound</span><span><kbd>Q</kbd>Quality</span><span><kbd>R</kbd>Return</span><span><kbd>Tab</kbd>Map</span>
 </div></div>

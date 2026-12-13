@@ -1,3 +1,4 @@
+import { atlas, destinations } from './atlas';
 import { MathUtils, PerspectiveCamera } from 'three';
 import { advance, height } from './walk';
 import { soundscape, type Echo } from './echo';
@@ -48,10 +49,29 @@ export function player(canvas: HTMLCanvasElement, camera: PerspectiveCamera) {
     element('hint').classList.remove('gone');
     until = t + seconds;
   }
+  let relock = false;
+  function travel(index: number) {
+    const place = destinations[index];
+    if (!place) return;
+    const [name, x, z, turn, angle] = place;
+    pos.set(x, 1.66 + height(x, z), z);
+    yaw = turn;
+    pitch = angle;
+    if (map) toggleMap();
+    show(name, 2.1);
+  }
+  const plan = atlas(travel);
   function toggleMap() {
     map = !map;
     element('atlas').classList.toggle('gone', !map);
-    if (map) element('hint').classList.add('gone');
+    if (!map && relock) canvas.requestPointerLock?.()?.catch(() => {});
+    if (map) {
+      relock = document.pointerLockElement === canvas;
+      if (relock) document.exitPointerLock();
+      plan.change(Math.abs(pos.x) > 113 || Math.abs(pos.z) > 93);
+      element('hint').classList.add('gone');
+      moveX = moveY = 0;
+    }
     keys.clear();
     near = -1;
   }
@@ -155,7 +175,11 @@ export function player(canvas: HTMLCanvasElement, camera: PerspectiveCamera) {
       toggleMap();
       return;
     }
-    if (map) return;
+    if (map) {
+      if (e.code === 'KeyG') plan.change();
+      if (e.code.startsWith('Digit')) travel(Number(e.code.slice(5)) - 1);
+      return;
+    }
     keys.add(e.code);
     if (e.code === 'KeyR') home();
     if (e.code === 'KeyQ') show(canvas.dataset.resolution!, 1.4);
@@ -170,8 +194,7 @@ export function player(canvas: HTMLCanvasElement, camera: PerspectiveCamera) {
     const move = map ? 0 : held('KeyW') - held('KeyS') + moveY,
       side = map ? 0 : held('KeyD') - held('KeyA') + moveX;
     const speed = ((run ? 6.6 : 2.86) * dt) / Math.max(1, hypot(move, side));
-    if (!map)
-      look((held('ArrowRight') - held('ArrowLeft')) * 1.6 * dt, (held('ArrowDown') - held('ArrowUp')) * dt);
+    if (!map) look((held('ArrowRight') - held('ArrowLeft')) * 1.6 * dt, (held('ArrowDown') - held('ArrowUp')) * dt);
     const dist = advance(
       pos,
       speed * (cos(yaw) * side - sin(yaw) * move),
@@ -192,11 +215,7 @@ export function player(canvas: HTMLCanvasElement, camera: PerspectiveCamera) {
       'YXZ',
     );
     audio?.update(pos.x, pos.z);
-    if (map)
-      element('marker').setAttribute(
-        'transform',
-        'translate(' + pos.x + ' ' + pos.z + ') rotate(' + (-yaw * 180) / PI + ')',
-      );
+    if (map) plan.update(pos.x, pos.z, yaw);
     const active =
       pos.z > 40 && hypot(pos.x, pos.z - 57) < 14.6
         ? 4

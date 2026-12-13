@@ -1,4 +1,11 @@
 import * as T from 'three';
+import { horizon } from './horizon';
+import { shadows } from './shadows';
+import { streaming, causeways } from './viaducts';
+import { enclosure } from './enclosure';
+import { lodging, suite } from './pilgrimage';
+import canticles from '../art/canticles.webp';
+import eclipse from '../art/eclipse.webp';
 import { assemble, fires, rand } from './mason';
 import { glazing } from './gothic';
 import { litanies } from './litanies';
@@ -25,13 +32,15 @@ import gaia from '../art/gaia.webp';
 import slate from '../art/slate.webp';
 
 // Keep the fragment shader below the WebGL 2 minimum of sixteen texture units.
-function folios(tiles: T.Texture[]) {
+function folios(tiles: T.Texture[], square = false) {
   const atlas = document.createElement('canvas');
-  atlas.width = 3072;
-  atlas.height = 2048;
+  const w = square ? 1280 : 1536,
+    h = square ? 1280 : 1024;
+  atlas.width = w * 2;
+  atlas.height = h * 2;
   const ctx = atlas.getContext('2d')!;
   tiles.forEach((tex, i) => {
-    ctx.drawImage(tex.image as HTMLImageElement, (i % 2) * 1536, i < 2 ? 1024 : 0, 1536, 1024);
+    ctx.drawImage(tex.image as HTMLImageElement, (i % 2) * w, i < 2 ? h : 0, w, h);
     tex.dispose();
   });
   const value = new T.CanvasTexture(atlas);
@@ -102,6 +111,8 @@ export async function makeView(canvas: HTMLCanvasElement, camera: T.PerspectiveC
     thornsTex,
     gaiaTex,
     slateTex,
+    canticleTex,
+    eclipseTex,
   ] = await Promise.all([
     load(saint),
     load(rose),
@@ -119,7 +130,10 @@ export async function makeView(canvas: HTMLCanvasElement, camera: T.PerspectiveC
     load(thorns),
     load(gaia),
     load(slate, 4, true),
+    load(canticles),
+    load(eclipse),
   ]);
+  const shade = shadows(renderer, scene);
   const time = { value: 0 },
     swing = { value: 0 },
     ink = {
@@ -134,8 +148,12 @@ export async function makeView(canvas: HTMLCanvasElement, camera: T.PerspectiveC
       moonTex,
       vaultTex,
       gaiaTex,
-      sealTex,
-      paintTex,
+      artwork: folios([sealTex.value, paintTex.value, canticleTex.value, eclipseTex.value], true),
+      houseSite: { value: new T.Vector4() },
+      roomKinds: { value: new T.Vector2(-1, -1) },
+      shadeTex: shade.map,
+      lightMatrix: shade.matrix,
+      skyline: horizon(),
       slateTex,
       thornsTex,
       lampMap: { value: lamps() },
@@ -147,8 +165,30 @@ export async function makeView(canvas: HTMLCanvasElement, camera: T.PerspectiveC
     fragmentShader: library + frag,
     side: T.DoubleSide,
   });
-  const stats = assemble(scene, stone);
-  console.info('Architecture', stats);
+  const sanctuary = new T.Group(),
+    districts = new T.Group(),
+    roads = new T.Group();
+  scene.add(sanctuary, districts, roads);
+  assemble(sanctuary, stone);
+  enclosure();
+  assemble(districts, stone);
+  causeways();
+  assemble(roads, stone);
+  const direction = new T.Vector3();
+  const stream = streaming(scene, stone);
+  const sky = new T.Mesh(
+    new T.SphereGeometry(1, 32, 12),
+    new T.ShaderMaterial({
+      uniforms: { skyline: ink.skyline },
+      vertexShader: `varying vec3 v;void main(){v=position;
+      gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*v,1.)).xyww;}`,
+      fragmentShader: library + `varying vec3 v;void main(){gl_FragColor=vec4(infinity(normalize(v)),1.);}`,
+      side: T.BackSide,
+      depthWrite: false,
+    }),
+  );
+  sky.frustumCulled = false;
+  scene.add(sky);
   const hdr = () => new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: false });
   const target = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthTexture: new T.DepthTexture(1, 1) });
   const shafts = hdr(),
@@ -221,6 +261,7 @@ export async function makeView(canvas: HTMLCanvasElement, camera: T.PerspectiveC
         p=mod(p-cameraPosition,vec3(29.,24.,29.))-vec3(14.5,12.,14.5);
         a=clamp(1.-length(p)*.084,0.,1.)*(.44+.36*sin(position.y*320.+time*.74));
         gl_Position=projectionMatrix*viewMatrix*vec4(p+cameraPosition,1.);
+        gl_Position.z=(log2(1.+gl_Position.w)*2./log2(50001.)-1.)*gl_Position.w;
         gl_PointSize=clamp(11./gl_Position.w,1.,4.);
       }`,
       fragmentShader: `varying float a;void main(){gl_FragColor=vec4(vec3(.94,.77,.57),a*(1.-smoothstep(.1,.49,length(gl_PointCoord-.5))));}`,
@@ -258,10 +299,34 @@ export async function makeView(canvas: HTMLCanvasElement, camera: T.PerspectiveC
   });
   return (t: number, angle = 0) => {
     time.value = t;
+    const eye = camera.position;
+    stream(eye);
+    const house = lodging(eye.x, eye.z);
+    if (house) {
+      ink.houseSite.value.set(house.x, house.y, house.z, house.north ? 1 : 0);
+      ink.roomKinds.value.set(suite(house.house, -1), suite(house.house, 1));
+    } else ink.roomKinds.value.set(-1, -1);
+    const distance = Math.hypot(eye.x, eye.z);
+    sanctuary.visible = distance < 800;
+    districts.visible = roads.visible = false;
+    dust.visible = sky.visible = false;
+    shade.update(camera.position);
+    // In a closed lodging the only sight line to the city is back through its doors.
+    // Avoid drawing kilometre-scale geometry behind the walls and the stained glass.
+    const facing = camera.getWorldDirection(direction);
+    const offset = house ? (house.north ? eye.x - house.x : eye.z - house.z) : 0;
+    const outward = house?.north ? facing.x : facing.z;
+    const closed =
+      Math.abs(offset) > 3.82 &&
+      outward * Math.sign(offset) >
+        Math.sin(Math.atan(Math.tan((camera.fov * Math.PI) / 360) * Math.hypot(1, camera.aspect)));
+    sanctuary.visible = distance < 1250 && !closed;
+    districts.visible = roads.visible = !closed;
+    dust.visible = sky.visible = true;
     swing.value = angle;
     renderer.setRenderTarget(target);
     renderer.render(scene, camera);
-    unproject.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse);
+    unproject.copy(camera.matrixWorld).setPosition(0, 0, 0).multiply(camera.projectionMatrixInverse);
     renderer.setRenderTarget(shafts);
     renderer.render(fog, flat);
     renderer.setRenderTarget(temp);

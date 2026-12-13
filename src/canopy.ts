@@ -21,10 +21,10 @@ import {
 } from './mason';
 import { cross, lancet, sides } from './gothic';
 
-export const sanctuaryZ = -168;
+export const sanctuaryZ = -1320;
 const radius = 98,
   tilt = 1.13,
-  center = 207;
+  center = 2910;
 const enamel = 0x5d809a;
 
 // The inner ring is a procession of gilded trefoils, forming a deep moulding in silhouette.
@@ -105,7 +105,7 @@ export function earth() {
         );
       }
     },
-    tilt,
+    tilt, 0, 10.8,
   );
 }
 
